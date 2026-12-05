@@ -1,0 +1,2334 @@
+{
+  "split": {
+    "n_total": 1399,
+    "min_history": 100,
+    "train": {
+      "start_idx": 0,
+      "end_idx": 1049,
+      "count": 1049,
+      "ratio": 0.7498,
+      "ml_start_idx": 100,
+      "ml_count": 949,
+      "first_draw_id": "00198",
+      "last_draw_id": "01246",
+      "first_date": "2017-10-25",
+      "last_date": "2024-09-04",
+      "ml_first_draw_id": "00298",
+      "ml_first_date": "2018-06-17"
+    },
+    "val": {
+      "start_idx": 1049,
+      "end_idx": 1189,
+      "count": 140,
+      "ratio": 0.1001,
+      "first_draw_id": "01247",
+      "last_draw_id": "01386",
+      "first_date": "2024-09-06",
+      "last_date": "2025-07-30"
+    },
+    "test": {
+      "start_idx": 1189,
+      "end_idx": 1399,
+      "count": 210,
+      "ratio": 0.1501,
+      "first_draw_id": "01387",
+      "last_draw_id": "01596",
+      "first_date": "2025-08-01",
+      "last_date": "2026-12-02"
+    }
+  },
+  "results": [
+    {
+      "model_name": "Logistic Regression (Tuned)",
+      "model_group": "Machine Learning",
+      "hyperparams": {
+        "C": 0.0001,
+        "max_iter": 1000,
+        "seed": 42
+      },
+      "train": {
+        "n_draws": 949,
+        "avg_hits_at_6": 1.244467860906217,
+        "avg_hits_ci_95": [
+          1.1886195995785036,
+          1.2971548998946258
+        ],
+        "delta_hits_vs_theory": 0.4444678609062169,
+        "hit_rate_ge_3": 0.08429926238145416,
+        "hit_rate_ge_3_pct": 8.429926238145416,
+        "hit_rate_ge_3_ci_95": [
+          0.06743940990516333,
+          0.10326659641728135
+        ],
+        "log_loss": 0.38975524828128927,
+        "log_loss_ci_95": [
+          0.3894760004229111,
+          0.3900416024323786
+        ],
+        "delta_log_loss_vs_uniform": -0.0029192189462629026,
+        "brier_score": 0.11487624687279911,
+        "mean_prob_sum": 5.999973688776471,
+        "prob_mean": 0.13333274863947714,
+        "prob_std": 0.010264082114525645,
+        "prob_min": 0.10572460019694382,
+        "prob_max": 0.16926359753188916,
+        "hit_distribution": {
+          "0": 204,
+          "1": 397,
+          "2": 268,
+          "3": 72,
+          "4": 8,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "val": {
+        "n_draws": 140,
+        "avg_hits_at_6": 0.7714285714285715,
+        "avg_hits_ci_95": [
+          0.65,
+          0.9
+        ],
+        "delta_hits_vs_theory": -0.02857142857142858,
+        "hit_rate_ge_3": 0.014285714285714285,
+        "hit_rate_ge_3_pct": 1.4285714285714286,
+        "hit_rate_ge_3_ci_95": [
+          0.0,
+          0.03571428571428571
+        ],
+        "log_loss": 0.39313646641402217,
+        "log_loss_ci_95": [
+          0.3924502112081058,
+          0.3938114792252761
+        ],
+        "delta_log_loss_vs_uniform": 0.0004619991864699968,
+        "brier_score": 0.11566322355605652,
+        "mean_prob_sum": 5.99773169649823,
+        "prob_mean": 0.13328292658884955,
+        "prob_std": 0.009437008376296381,
+        "prob_min": 0.10837164592131715,
+        "prob_max": 0.15826627882911048,
+        "hit_distribution": {
+          "0": 58,
+          "1": 58,
+          "2": 22,
+          "3": 2,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "test": {
+        "n_draws": 210,
+        "avg_hits_at_6": 0.7619047619047619,
+        "avg_hits_ci_95": [
+          0.6617857142857144,
+          0.8666666666666667
+        ],
+        "delta_hits_vs_theory": -0.03809523809523818,
+        "hit_rate_ge_3": 0.023809523809523808,
+        "hit_rate_ge_3_pct": 2.380952380952381,
+        "hit_rate_ge_3_ci_95": [
+          0.004761904761904762,
+          0.047619047619047616
+        ],
+        "log_loss": 0.3931973757123977,
+        "log_loss_ci_95": [
+          0.3925867843080941,
+          0.3937562128483915
+        ],
+        "delta_log_loss_vs_uniform": 0.0005229084848455412,
+        "brier_score": 0.11567478036724282,
+        "mean_prob_sum": 5.9984207196517145,
+        "prob_mean": 0.13329823821448253,
+        "prob_std": 0.009723841229934254,
+        "prob_min": 0.10943825557085647,
+        "prob_max": 0.15669908789482453,
+        "hit_distribution": {
+          "0": 86,
+          "1": 93,
+          "2": 26,
+          "3": 5,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "overfit_gap_test_minus_train_ll": 0.0034421274311084438,
+      "overfit_gap_val_minus_train_ll": 0.0033812181327328994,
+      "extra": {
+        "fit_time_sec": 9.626
+      }
+    },
+    {
+      "model_name": "Logistic Regression (Weak Reg, C=1.0)",
+      "model_group": "Machine Learning (Overfit Diag)",
+      "hyperparams": {
+        "C": 1.0,
+        "max_iter": 1000,
+        "seed": 42
+      },
+      "train": {
+        "n_draws": 949,
+        "avg_hits_at_6": 4.220231822971549,
+        "avg_hits_ci_95": [
+          4.163303477344574,
+          4.276080084299262
+        ],
+        "delta_hits_vs_theory": 3.420231822971549,
+        "hit_rate_ge_3": 0.9631190727081138,
+        "hit_rate_ge_3_pct": 96.31190727081137,
+        "hit_rate_ge_3_ci_95": [
+          0.9504741833508957,
+          0.9747102212855637
+        ],
+        "log_loss": 0.19685922672203307,
+        "log_loss_ci_95": [
+          0.19423380392581147,
+          0.19967017914470564
+        ],
+        "delta_log_loss_vs_uniform": -0.1958152405055191,
+        "brier_score": 0.058791002421256566,
+        "mean_prob_sum": 5.9997424303795155,
+        "prob_mean": 0.13332760956398923,
+        "prob_std": 0.19335828903899166,
+        "prob_min": 8.902777913559896e-11,
+        "prob_max": 0.9967133517851069,
+        "hit_distribution": {
+          "0": 0,
+          "1": 5,
+          "2": 30,
+          "3": 156,
+          "4": 371,
+          "5": 334,
+          "6": 53
+        }
+      },
+      "val": {
+        "n_draws": 140,
+        "avg_hits_at_6": 0.6357142857142857,
+        "avg_hits_ci_95": [
+          0.5285714285714286,
+          0.75
+        ],
+        "delta_hits_vs_theory": -0.16428571428571437,
+        "hit_rate_ge_3": 0.014285714285714285,
+        "hit_rate_ge_3_pct": 1.4285714285714286,
+        "hit_rate_ge_3_ci_95": [
+          0.0,
+          0.03571428571428571
+        ],
+        "log_loss": 2.1662626675095287,
+        "log_loss_ci_95": [
+          2.061104623301777,
+          2.2760120952502563
+        ],
+        "delta_log_loss_vs_uniform": 1.7735882002819765,
+        "brier_score": 0.324233688814515,
+        "mean_prob_sum": 14.030295877784948,
+        "prob_mean": 0.3117843528396655,
+        "prob_std": 0.4108007354609696,
+        "prob_min": 1e-12,
+        "prob_max": 0.9999999999981781,
+        "hit_distribution": {
+          "0": 69,
+          "1": 55,
+          "2": 14,
+          "3": 2,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "test": {
+        "n_draws": 210,
+        "avg_hits_at_6": 0.9,
+        "avg_hits_ci_95": [
+          0.7952380952380952,
+          1.0095238095238095
+        ],
+        "delta_hits_vs_theory": 0.09999999999999998,
+        "hit_rate_ge_3": 0.02857142857142857,
+        "hit_rate_ge_3_pct": 2.857142857142857,
+        "hit_rate_ge_3_ci_95": [
+          0.009523809523809525,
+          0.05238095238095238
+        ],
+        "log_loss": 2.175594225097559,
+        "log_loss_ci_95": [
+          2.1055564275180774,
+          2.2466517732984865
+        ],
+        "delta_log_loss_vs_uniform": 1.782919757870007,
+        "brier_score": 0.32464287549989906,
+        "mean_prob_sum": 14.660538422214936,
+        "prob_mean": 0.32578974271588745,
+        "prob_std": 0.4173824620855169,
+        "prob_min": 1e-12,
+        "prob_max": 0.9999999993008388,
+        "hit_distribution": {
+          "0": 69,
+          "1": 100,
+          "2": 35,
+          "3": 5,
+          "4": 1,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "overfit_gap_test_minus_train_ll": 1.978734998375526,
+      "overfit_gap_val_minus_train_ll": 1.9694034407874956
+    },
+    {
+      "model_name": "Random Forest (Tuned)",
+      "model_group": "Machine Learning",
+      "hyperparams": {
+        "n_estimators": 200,
+        "max_depth": 2,
+        "min_samples_leaf": 50,
+        "max_features": "sqrt",
+        "seed": 42
+      },
+      "train": {
+        "n_draws": 949,
+        "avg_hits_at_6": 2.203371970495258,
+        "avg_hits_ci_95": [
+          2.138040042149631,
+          2.263435194942044
+        ],
+        "delta_hits_vs_theory": 1.403371970495258,
+        "hit_rate_ge_3": 0.3793466807165437,
+        "hit_rate_ge_3_pct": 37.93466807165437,
+        "hit_rate_ge_3_ci_95": [
+          0.3487881981032666,
+          0.41201264488935724
+        ],
+        "log_loss": 0.3757150181552223,
+        "log_loss_ci_95": [
+          0.3752013697669988,
+          0.3762156827273798
+        ],
+        "delta_log_loss_vs_uniform": -0.01695944907232988,
+        "brier_score": 0.11150328526392904,
+        "mean_prob_sum": 5.995772304684862,
+        "prob_mean": 0.13323938454855253,
+        "prob_std": 0.020105830705379673,
+        "prob_min": 0.08028672719485122,
+        "prob_max": 0.22868863678780063,
+        "hit_distribution": {
+          "0": 34,
+          "1": 204,
+          "2": 351,
+          "3": 261,
+          "4": 93,
+          "5": 6,
+          "6": 0
+        }
+      },
+      "val": {
+        "n_draws": 140,
+        "avg_hits_at_6": 0.7642857142857142,
+        "avg_hits_ci_95": [
+          0.6357142857142857,
+          0.8928571428571429
+        ],
+        "delta_hits_vs_theory": -0.03571428571428581,
+        "hit_rate_ge_3": 0.02142857142857143,
+        "hit_rate_ge_3_pct": 2.142857142857143,
+        "hit_rate_ge_3_ci_95": [
+          0.0,
+          0.05
+        ],
+        "log_loss": 0.393872497598268,
+        "log_loss_ci_95": [
+          0.39294796633344,
+          0.39482615027699847
+        ],
+        "delta_log_loss_vs_uniform": 0.001198030370715808,
+        "brier_score": 0.11582976524478339,
+        "mean_prob_sum": 6.007460848825542,
+        "prob_mean": 0.13349912997390093,
+        "prob_std": 0.013187186159479246,
+        "prob_min": 0.09218413735290687,
+        "prob_max": 0.1785656207040527,
+        "hit_distribution": {
+          "0": 61,
+          "1": 54,
+          "2": 22,
+          "3": 3,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "test": {
+        "n_draws": 210,
+        "avg_hits_at_6": 0.8428571428571429,
+        "avg_hits_ci_95": [
+          0.7333333333333333,
+          0.9523809523809523
+        ],
+        "delta_hits_vs_theory": 0.042857142857142816,
+        "hit_rate_ge_3": 0.023809523809523808,
+        "hit_rate_ge_3_pct": 2.380952380952381,
+        "hit_rate_ge_3_ci_95": [
+          0.004761904761904762,
+          0.04285714285714286
+        ],
+        "log_loss": 0.39357148103152745,
+        "log_loss_ci_95": [
+          0.3927110780725648,
+          0.3944086415614365
+        ],
+        "delta_log_loss_vs_uniform": 0.0008970138039752773,
+        "brier_score": 0.11576222357059374,
+        "mean_prob_sum": 6.035053964272081,
+        "prob_mean": 0.13411231031715737,
+        "prob_std": 0.014341810313338445,
+        "prob_min": 0.0953725619062213,
+        "prob_max": 0.18746924084042335,
+        "hit_distribution": {
+          "0": 80,
+          "1": 88,
+          "2": 37,
+          "3": 5,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "overfit_gap_test_minus_train_ll": 0.017856462876305157,
+      "overfit_gap_val_minus_train_ll": 0.018157479443045688,
+      "extra": {
+        "fit_time_sec": 5.636
+      }
+    },
+    {
+      "model_name": "Random Forest (Unpruned Diag)",
+      "model_group": "Machine Learning (Overfit Diag)",
+      "hyperparams": {
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "max_features": "sqrt",
+        "seed": 42
+      },
+      "train": {
+        "n_draws": 949,
+        "avg_hits_at_6": 6.0,
+        "avg_hits_ci_95": [
+          6.0,
+          6.0
+        ],
+        "delta_hits_vs_theory": 5.2,
+        "hit_rate_ge_3": 1.0,
+        "hit_rate_ge_3_pct": 100.0,
+        "hit_rate_ge_3_ci_95": [
+          1.0,
+          1.0
+        ],
+        "log_loss": 0.0985150365067153,
+        "log_loss_ci_95": [
+          0.09799758206889994,
+          0.09904038273784431
+        ],
+        "delta_log_loss_vs_uniform": -0.2941594307208369,
+        "brier_score": 0.01794721109940288,
+        "mean_prob_sum": 6.160453108535978,
+        "prob_mean": 0.13689895796746615,
+        "prob_std": 0.22094396683984904,
+        "prob_min": 1e-12,
+        "prob_max": 0.915,
+        "hit_distribution": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 949
+        }
+      },
+      "val": {
+        "n_draws": 140,
+        "avg_hits_at_6": 0.6142857142857143,
+        "avg_hits_ci_95": [
+          0.5071428571428571,
+          0.7285714285714285
+        ],
+        "delta_hits_vs_theory": -0.18571428571428572,
+        "hit_rate_ge_3": 0.014285714285714285,
+        "hit_rate_ge_3_pct": 1.4285714285714286,
+        "hit_rate_ge_3_ci_95": [
+          0.0,
+          0.03571428571428571
+        ],
+        "log_loss": 0.42648652788630675,
+        "log_loss_ci_95": [
+          0.4227336458794305,
+          0.4299407498819061
+        ],
+        "delta_log_loss_vs_uniform": 0.033812060658754584,
+        "brier_score": 0.1270867261904762,
+        "mean_prob_sum": 9.560107142857143,
+        "prob_mean": 0.21244682539682538,
+        "prob_std": 0.06494730120925996,
+        "prob_min": 0.03,
+        "prob_max": 0.465,
+        "hit_distribution": {
+          "0": 68,
+          "1": 60,
+          "2": 10,
+          "3": 2,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "test": {
+        "n_draws": 210,
+        "avg_hits_at_6": 0.9,
+        "avg_hits_ci_95": [
+          0.7857142857142857,
+          1.0096428571428564
+        ],
+        "delta_hits_vs_theory": 0.09999999999999998,
+        "hit_rate_ge_3": 0.05238095238095238,
+        "hit_rate_ge_3_pct": 5.238095238095238,
+        "hit_rate_ge_3_ci_95": [
+          0.023809523809523808,
+          0.08571428571428572
+        ],
+        "log_loss": 0.42601388555611513,
+        "log_loss_ci_95": [
+          0.42296057228192674,
+          0.4291033172619614
+        ],
+        "delta_log_loss_vs_uniform": 0.033339418328562964,
+        "brier_score": 0.12709855026455025,
+        "mean_prob_sum": 10.152904761904761,
+        "prob_mean": 0.22562010582010583,
+        "prob_std": 0.062424062803697895,
+        "prob_min": 0.055,
+        "prob_max": 0.49,
+        "hit_distribution": {
+          "0": 74,
+          "1": 94,
+          "2": 31,
+          "3": 11,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "overfit_gap_test_minus_train_ll": 0.32749884904939985,
+      "overfit_gap_val_minus_train_ll": 0.3279714913795915
+    },
+    {
+      "model_name": "LightGBM (Tuned)",
+      "model_group": "Machine Learning",
+      "hyperparams": {
+        "n_estimators": 50,
+        "learning_rate": 0.01,
+        "num_leaves": 15,
+        "max_depth": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "reg_alpha": 0.0,
+        "subsample": 0.8,
+        "colsample_bytree": 0.5,
+        "seed": 42
+      },
+      "train": {
+        "n_draws": 949,
+        "avg_hits_at_6": 2.0042149631190727,
+        "avg_hits_ci_95": [
+          1.9409905163329821,
+          2.0642781875658587
+        ],
+        "delta_hits_vs_theory": 1.2042149631190726,
+        "hit_rate_ge_3": 0.3055848261327713,
+        "hit_rate_ge_3_pct": 30.558482613277132,
+        "hit_rate_ge_3_ci_95": [
+          0.27713382507903056,
+          0.3340358271865121
+        ],
+        "log_loss": 0.38450193207227895,
+        "log_loss_ci_95": [
+          0.38421527407098827,
+          0.3847929572286168
+        ],
+        "delta_log_loss_vs_uniform": -0.00817253515527322,
+        "brier_score": 0.113646325189364,
+        "mean_prob_sum": 5.951341082836905,
+        "prob_mean": 0.13225202406304234,
+        "prob_std": 0.010866675021109442,
+        "prob_min": 0.10255633442065322,
+        "prob_max": 0.16828016703282125,
+        "hit_distribution": {
+          "0": 49,
+          "1": 252,
+          "2": 358,
+          "3": 228,
+          "4": 60,
+          "5": 2,
+          "6": 0
+        }
+      },
+      "val": {
+        "n_draws": 140,
+        "avg_hits_at_6": 0.8,
+        "avg_hits_ci_95": [
+          0.6785714285714286,
+          0.9214285714285714
+        ],
+        "delta_hits_vs_theory": 0.0,
+        "hit_rate_ge_3": 0.007142857142857143,
+        "hit_rate_ge_3_pct": 0.7142857142857143,
+        "hit_rate_ge_3_ci_95": [
+          0.0,
+          0.02142857142857143
+        ],
+        "log_loss": 0.3932174542520472,
+        "log_loss_ci_95": [
+          0.39250067321339716,
+          0.3939185117668749
+        ],
+        "delta_log_loss_vs_uniform": 0.0005429870244950119,
+        "brier_score": 0.11567739109601746,
+        "mean_prob_sum": 5.957886386140856,
+        "prob_mean": 0.1323974752475746,
+        "prob_std": 0.00995267160346286,
+        "prob_min": 0.10488497621473328,
+        "prob_max": 0.16044004111453908,
+        "hit_distribution": {
+          "0": 52,
+          "1": 65,
+          "2": 22,
+          "3": 1,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "test": {
+        "n_draws": 210,
+        "avg_hits_at_6": 0.780952380952381,
+        "avg_hits_ci_95": [
+          0.6761904761904762,
+          0.8905952380952374
+        ],
+        "delta_hits_vs_theory": -0.01904761904761909,
+        "hit_rate_ge_3": 0.023809523809523808,
+        "hit_rate_ge_3_pct": 2.380952380952381,
+        "hit_rate_ge_3_ci_95": [
+          0.004761904761904762,
+          0.047619047619047616
+        ],
+        "log_loss": 0.3932620957798132,
+        "log_loss_ci_95": [
+          0.3926513132796828,
+          0.3938574078444961
+        ],
+        "delta_log_loss_vs_uniform": 0.0005876285522610214,
+        "brier_score": 0.1156876032957669,
+        "mean_prob_sum": 5.953410323956368,
+        "prob_mean": 0.1322980071990304,
+        "prob_std": 0.010052343363766031,
+        "prob_min": 0.10699708551443587,
+        "prob_max": 0.162094257302897,
+        "hit_distribution": {
+          "0": 90,
+          "1": 82,
+          "2": 33,
+          "3": 4,
+          "4": 1,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "overfit_gap_test_minus_train_ll": 0.008760163707534241,
+      "overfit_gap_val_minus_train_ll": 0.008715522179768231,
+      "extra": {
+        "fit_time_sec": 0.933
+      }
+    },
+    {
+      "model_name": "LightGBM (Default Diag)",
+      "model_group": "Machine Learning (Overfit Diag)",
+      "hyperparams": {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "num_leaves": 31,
+        "max_depth": -1,
+        "min_child_samples": 20,
+        "reg_lambda": 0.0,
+        "reg_alpha": 0.0,
+        "subsample": 1.0,
+        "colsample_bytree": 1.0,
+        "seed": 42
+      },
+      "train": {
+        "n_draws": 949,
+        "avg_hits_at_6": 6.0,
+        "avg_hits_ci_95": [
+          6.0,
+          6.0
+        ],
+        "delta_hits_vs_theory": 5.2,
+        "hit_rate_ge_3": 1.0,
+        "hit_rate_ge_3_pct": 100.0,
+        "hit_rate_ge_3_ci_95": [
+          1.0,
+          1.0
+        ],
+        "log_loss": 0.004705957051608561,
+        "log_loss_ci_95": [
+          0.0046767347220932395,
+          0.004734435089420103
+        ],
+        "delta_log_loss_vs_uniform": -0.3879685101759436,
+        "brier_score": 5.797938758353808e-05,
+        "mean_prob_sum": 6.002076518030247,
+        "prob_mean": 0.13337947817844992,
+        "prob_std": 0.3331227268530164,
+        "prob_min": 2.7823398903457173e-05,
+        "prob_max": 0.9960731481942263,
+        "hit_distribution": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 949
+        }
+      },
+      "val": {
+        "n_draws": 140,
+        "avg_hits_at_6": 0.8428571428571429,
+        "avg_hits_ci_95": [
+          0.7071428571428572,
+          0.9857142857142858
+        ],
+        "delta_hits_vs_theory": 0.042857142857142816,
+        "hit_rate_ge_3": 0.02142857142857143,
+        "hit_rate_ge_3_pct": 2.142857142857143,
+        "hit_rate_ge_3_ci_95": [
+          0.0,
+          0.04303571428571331
+        ],
+        "log_loss": 0.6543256128956092,
+        "log_loss_ci_95": [
+          0.6396194259486814,
+          0.6695706586700458
+        ],
+        "delta_log_loss_vs_uniform": 0.26165114566805703,
+        "brier_score": 0.13064788747362616,
+        "mean_prob_sum": 1.6266568951084714,
+        "prob_mean": 0.036147931002410476,
+        "prob_std": 0.07500438993936906,
+        "prob_min": 4.1835925118589206e-05,
+        "prob_max": 0.8647160768474538,
+        "hit_distribution": {
+          "0": 55,
+          "1": 56,
+          "2": 26,
+          "3": 2,
+          "4": 1,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "test": {
+        "n_draws": 210,
+        "avg_hits_at_6": 0.8,
+        "avg_hits_ci_95": [
+          0.7,
+          0.9
+        ],
+        "delta_hits_vs_theory": 0.0,
+        "hit_rate_ge_3": 0.01904761904761905,
+        "hit_rate_ge_3_pct": 1.9047619047619049,
+        "hit_rate_ge_3_ci_95": [
+          0.004761904761904762,
+          0.0380952380952381
+        ],
+        "log_loss": 0.6416940920767813,
+        "log_loss_ci_95": [
+          0.6305370236882403,
+          0.6530434803083208
+        ],
+        "delta_log_loss_vs_uniform": 0.24901962484922913,
+        "brier_score": 0.12977543131562777,
+        "mean_prob_sum": 1.609383542244886,
+        "prob_mean": 0.03576407871655302,
+        "prob_std": 0.070521225136542,
+        "prob_min": 4.417985536676406e-05,
+        "prob_max": 0.8695885341505205,
+        "hit_distribution": {
+          "0": 81,
+          "1": 94,
+          "2": 31,
+          "3": 4,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        }
+      },
+      "overfit_gap_test_minus_train_ll": 0.6369881350251727,
+      "overfit_gap_val_minus_train_ll": 0.6496196558440006
+    }
+  ],
+  "theoretical_reference": {
+    "avg_hits_at_6": 0.8,
+    "hit_rate_ge_3": 0.023834078570323606,
+    "hit_rate_ge_3_pct": 2.3834078570323607,
+    "log_loss": 0.39267446722755217,
+    "brier_score": 0.11555555555555556,
+    "uniform_prob": 0.13333333333333333
+  },
+  "feature_metadata": {
+    "total_features": 228,
+    "groups": {
+      "rolling_freq_10": 45,
+      "rolling_freq_30": 45,
+      "rolling_freq_50": 45,
+      "rolling_freq_100": 45,
+      "recency_gap": 45,
+      "prev_draw_agg": 3
+    },
+    "min_history": 100
+  },
+  "feature_group_importance": {
+    "Logistic Regression (|coef|)": {
+      "rolling_freq_10": 0.19550284519303945,
+      "rolling_freq_30": 0.20142604604020314,
+      "rolling_freq_50": 0.19729200220046625,
+      "rolling_freq_100": 0.19571509936009096,
+      "recency_gap": 0.19756036867232732,
+      "prev_draw_agg": 0.012503638533872761
+    },
+    "Random Forest (Gini)": {
+      "rolling_freq_10": 0.1114374159326818,
+      "rolling_freq_30": 0.1598168550497325,
+      "rolling_freq_50": 0.1829545984616411,
+      "rolling_freq_100": 0.2172215243124604,
+      "recency_gap": 0.31374860158332524,
+      "prev_draw_agg": 0.014821004660159079
+    },
+    "LightGBM (Gain)": {
+      "rolling_freq_10": 0.10097132568292176,
+      "rolling_freq_30": 0.1472254771156204,
+      "rolling_freq_50": 0.16040243486295355,
+      "rolling_freq_100": 0.18360776867347997,
+      "recency_gap": 0.3834739213939181,
+      "prev_draw_agg": 0.02431907227110618
+    }
+  },
+  "tuning_logs": {
+    "logistic_regression": [
+      {
+        "C": 0.0001,
+        "train_log_loss": 0.3897552482812893,
+        "val_log_loss": 0.39313646641402217,
+        "overfit_gap_val_ll": 0.003381218132732844,
+        "fit_time_sec": 9.626
+      },
+      {
+        "C": 0.0005,
+        "train_log_loss": 0.3825874031175675,
+        "val_log_loss": 0.394167516552991,
+        "overfit_gap_val_ll": 0.011580113435423478,
+        "fit_time_sec": 0.286
+      },
+      {
+        "C": 0.001,
+        "train_log_loss": 0.376473328088572,
+        "val_log_loss": 0.39601471480412775,
+        "overfit_gap_val_ll": 0.019541386715555775,
+        "fit_time_sec": 0.292
+      },
+      {
+        "C": 0.005,
+        "train_log_loss": 0.3518407597468098,
+        "val_log_loss": 0.415565109620726,
+        "overfit_gap_val_ll": 0.06372434987391623,
+        "fit_time_sec": 0.322
+      },
+      {
+        "C": 0.01,
+        "train_log_loss": 0.3360608100307912,
+        "val_log_loss": 0.4424037869240862,
+        "overfit_gap_val_ll": 0.10634297689329503,
+        "fit_time_sec": 0.276
+      },
+      {
+        "C": 0.05,
+        "train_log_loss": 0.2895562075566515,
+        "val_log_loss": 0.634533521537268,
+        "overfit_gap_val_ll": 0.34497731398061654,
+        "fit_time_sec": 0.388
+      },
+      {
+        "C": 0.1,
+        "train_log_loss": 0.26731922694275356,
+        "val_log_loss": 0.8183004351678705,
+        "overfit_gap_val_ll": 0.550981208225117,
+        "fit_time_sec": 0.371
+      },
+      {
+        "C": 1.0,
+        "train_log_loss": 0.19685922672203307,
+        "val_log_loss": 2.1662626675095287,
+        "overfit_gap_val_ll": 1.9694034407874956,
+        "fit_time_sec": 0.546
+      }
+    ],
+    "random_forest": [
+      {
+        "max_depth": 2,
+        "min_samples_leaf": 10,
+        "max_features": "sqrt",
+        "train_log_loss": 0.37208769584285034,
+        "val_log_loss": 0.3941029681060595,
+        "overfit_gap_val_ll": 0.02201527226320915,
+        "fit_time_sec": 5.509
+      },
+      {
+        "max_depth": 2,
+        "min_samples_leaf": 10,
+        "max_features": "0.2",
+        "train_log_loss": 0.3675732844894649,
+        "val_log_loss": 0.3941653753151366,
+        "overfit_gap_val_ll": 0.02659209082567171,
+        "fit_time_sec": 6.515
+      },
+      {
+        "max_depth": 2,
+        "min_samples_leaf": 25,
+        "max_features": "sqrt",
+        "train_log_loss": 0.37383687083195216,
+        "val_log_loss": 0.3940127102117728,
+        "overfit_gap_val_ll": 0.020175839379820648,
+        "fit_time_sec": 5.41
+      },
+      {
+        "max_depth": 2,
+        "min_samples_leaf": 25,
+        "max_features": "0.2",
+        "train_log_loss": 0.3694359979196566,
+        "val_log_loss": 0.3946022219407792,
+        "overfit_gap_val_ll": 0.02516622402112262,
+        "fit_time_sec": 7.325
+      },
+      {
+        "max_depth": 2,
+        "min_samples_leaf": 50,
+        "max_features": "sqrt",
+        "train_log_loss": 0.37571501815522235,
+        "val_log_loss": 0.39387249759826787,
+        "overfit_gap_val_ll": 0.01815747944304552,
+        "fit_time_sec": 5.636
+      },
+      {
+        "max_depth": 2,
+        "min_samples_leaf": 50,
+        "max_features": "0.2",
+        "train_log_loss": 0.37162751584227643,
+        "val_log_loss": 0.394418245559147,
+        "overfit_gap_val_ll": 0.022790729716870572,
+        "fit_time_sec": 7.006
+      },
+      {
+        "max_depth": 3,
+        "min_samples_leaf": 10,
+        "max_features": "sqrt",
+        "train_log_loss": 0.35616325005320376,
+        "val_log_loss": 0.3949789743451816,
+        "overfit_gap_val_ll": 0.03881572429197783,
+        "fit_time_sec": 6.389
+      },
+      {
+        "max_depth": 3,
+        "min_samples_leaf": 10,
+        "max_features": "0.2",
+        "train_log_loss": 0.3490071464373802,
+        "val_log_loss": 0.39527288098087654,
+        "overfit_gap_val_ll": 0.04626573454349636,
+        "fit_time_sec": 8.597
+      },
+      {
+        "max_depth": 3,
+        "min_samples_leaf": 25,
+        "max_features": "sqrt",
+        "train_log_loss": 0.36128887285197814,
+        "val_log_loss": 0.3948502368453138,
+        "overfit_gap_val_ll": 0.03356136399333565,
+        "fit_time_sec": 5.835
+      },
+      {
+        "max_depth": 3,
+        "min_samples_leaf": 25,
+        "max_features": "0.2",
+        "train_log_loss": 0.3544523113722486,
+        "val_log_loss": 0.39543412747998935,
+        "overfit_gap_val_ll": 0.040981816107740765,
+        "fit_time_sec": 8.832
+      },
+      {
+        "max_depth": 3,
+        "min_samples_leaf": 50,
+        "max_features": "sqrt",
+        "train_log_loss": 0.36684088839087564,
+        "val_log_loss": 0.39458169688294176,
+        "overfit_gap_val_ll": 0.027740808492066116,
+        "fit_time_sec": 5.769
+      },
+      {
+        "max_depth": 3,
+        "min_samples_leaf": 50,
+        "max_features": "0.2",
+        "train_log_loss": 0.36100771236919105,
+        "val_log_loss": 0.39489747420577,
+        "overfit_gap_val_ll": 0.033889761836578935,
+        "fit_time_sec": 8.279
+      },
+      {
+        "max_depth": 5,
+        "min_samples_leaf": 10,
+        "max_features": "sqrt",
+        "train_log_loss": 0.32165921233087974,
+        "val_log_loss": 0.3961318816744132,
+        "overfit_gap_val_ll": 0.07447266934353347,
+        "fit_time_sec": 6.797
+      },
+      {
+        "max_depth": 5,
+        "min_samples_leaf": 10,
+        "max_features": "0.2",
+        "train_log_loss": 0.3104195635875201,
+        "val_log_loss": 0.3974363812232051,
+        "overfit_gap_val_ll": 0.08701681763568503,
+        "fit_time_sec": 11.501
+      },
+      {
+        "max_depth": 5,
+        "min_samples_leaf": 25,
+        "max_features": "sqrt",
+        "train_log_loss": 0.3406162668161637,
+        "val_log_loss": 0.39542684566140746,
+        "overfit_gap_val_ll": 0.05481057884524376,
+        "fit_time_sec": 6.73
+      },
+      {
+        "max_depth": 5,
+        "min_samples_leaf": 25,
+        "max_features": "0.2",
+        "train_log_loss": 0.3312769245916287,
+        "val_log_loss": 0.39667177544701654,
+        "overfit_gap_val_ll": 0.06539485085538782,
+        "fit_time_sec": 10.418
+      },
+      {
+        "max_depth": 5,
+        "min_samples_leaf": 50,
+        "max_features": "sqrt",
+        "train_log_loss": 0.3578649749607922,
+        "val_log_loss": 0.3946941622173377,
+        "overfit_gap_val_ll": 0.03682918725654549,
+        "fit_time_sec": 6.331
+      },
+      {
+        "max_depth": 5,
+        "min_samples_leaf": 50,
+        "max_features": "0.2",
+        "train_log_loss": 0.35067578948238387,
+        "val_log_loss": 0.395482402117169,
+        "overfit_gap_val_ll": 0.04480661263478514,
+        "fit_time_sec": 9.628
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 10,
+        "max_features": "sqrt",
+        "train_log_loss": 0.2895451519937914,
+        "val_log_loss": 0.39783549790968253,
+        "overfit_gap_val_ll": 0.10829034591589115,
+        "fit_time_sec": 7.708
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 10,
+        "max_features": "0.2",
+        "train_log_loss": 0.2770915490658821,
+        "val_log_loss": 0.39927582021606034,
+        "overfit_gap_val_ll": 0.12218427115017821,
+        "fit_time_sec": 13.927
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 25,
+        "max_features": "sqrt",
+        "train_log_loss": 0.330740790500667,
+        "val_log_loss": 0.39651734940106337,
+        "overfit_gap_val_ll": 0.06577655890039635,
+        "fit_time_sec": 6.951
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 25,
+        "max_features": "0.2",
+        "train_log_loss": 0.32133932870410603,
+        "val_log_loss": 0.3971000528414209,
+        "overfit_gap_val_ll": 0.07576072413731488,
+        "fit_time_sec": 11.56
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 50,
+        "max_features": "sqrt",
+        "train_log_loss": 0.35686258421160316,
+        "val_log_loss": 0.3947347905753097,
+        "overfit_gap_val_ll": 0.03787220636370653,
+        "fit_time_sec": 6.057
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 50,
+        "max_features": "0.2",
+        "train_log_loss": 0.3496110247499092,
+        "val_log_loss": 0.39549025204933025,
+        "overfit_gap_val_ll": 0.045879227299421066,
+        "fit_time_sec": 9.298
+      }
+    ],
+    "lightgbm": [
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.38147456964224274,
+        "val_log_loss": 0.3937580746722041,
+        "overfit_gap_val_ll": 0.012283505029961339,
+        "fit_time_sec": 0.771
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.37219174916652165,
+        "val_log_loss": 0.39463532501174253,
+        "overfit_gap_val_ll": 0.022443575845220887,
+        "fit_time_sec": 1.088
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.35630613768640124,
+        "val_log_loss": 0.39664481753322894,
+        "overfit_gap_val_ll": 0.04033867984682771,
+        "fit_time_sec": 1.686
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.38503650033395026,
+        "val_log_loss": 0.3934653275153631,
+        "overfit_gap_val_ll": 0.008428827181412857,
+        "fit_time_sec": 0.759
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3785650788408896,
+        "val_log_loss": 0.39394645999913697,
+        "overfit_gap_val_ll": 0.015381381158247387,
+        "fit_time_sec": 1.082
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.36716851549400203,
+        "val_log_loss": 0.39525935964641895,
+        "overfit_gap_val_ll": 0.028090844152416916,
+        "fit_time_sec": 1.649
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3877162531011011,
+        "val_log_loss": 0.39323413242971744,
+        "overfit_gap_val_ll": 0.00551787932861636,
+        "fit_time_sec": 0.781
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.38350078943726995,
+        "val_log_loss": 0.3935753296773026,
+        "overfit_gap_val_ll": 0.010074540240032626,
+        "fit_time_sec": 1.12
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3758492603849864,
+        "val_log_loss": 0.39430850938160306,
+        "overfit_gap_val_ll": 0.018459248996616662,
+        "fit_time_sec": 1.565
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.38199289513728196,
+        "val_log_loss": 0.3936434545422517,
+        "overfit_gap_val_ll": 0.01165055940496973,
+        "fit_time_sec": 0.797
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3731647881998263,
+        "val_log_loss": 0.3945650968389703,
+        "overfit_gap_val_ll": 0.021400308639143995,
+        "fit_time_sec": 1.069
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3581300913083433,
+        "val_log_loss": 0.3965996572846163,
+        "overfit_gap_val_ll": 0.038469565976273046,
+        "fit_time_sec": 1.548
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3852563201606423,
+        "val_log_loss": 0.3934265275354676,
+        "overfit_gap_val_ll": 0.008170207374825267,
+        "fit_time_sec": 0.77
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.37897845001595337,
+        "val_log_loss": 0.39387502963141624,
+        "overfit_gap_val_ll": 0.014896579615462868,
+        "fit_time_sec": 1.025
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.36790272838770727,
+        "val_log_loss": 0.39511121349763484,
+        "overfit_gap_val_ll": 0.02720848510992757,
+        "fit_time_sec": 1.621
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3878599856142627,
+        "val_log_loss": 0.3932498941755395,
+        "overfit_gap_val_ll": 0.005389908561276802,
+        "fit_time_sec": 0.756
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3837665172074482,
+        "val_log_loss": 0.3935865356328794,
+        "overfit_gap_val_ll": 0.009820018425431176,
+        "fit_time_sec": 0.998
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.376308489677171,
+        "val_log_loss": 0.39425169355006584,
+        "overfit_gap_val_ll": 0.01794320387289483,
+        "fit_time_sec": 1.66
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.37442064536457276,
+        "val_log_loss": 0.39398154447789363,
+        "overfit_gap_val_ll": 0.019560899113320873,
+        "fit_time_sec": 0.867
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.35897752532107774,
+        "val_log_loss": 0.39511362627928465,
+        "overfit_gap_val_ll": 0.03613610095820691,
+        "fit_time_sec": 1.244
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3327529576622265,
+        "val_log_loss": 0.3976854014298741,
+        "overfit_gap_val_ll": 0.06493244376764756,
+        "fit_time_sec": 1.856
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3812503051802451,
+        "val_log_loss": 0.39352890339118085,
+        "overfit_gap_val_ll": 0.012278598210935743,
+        "fit_time_sec": 0.908
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3712738865373635,
+        "val_log_loss": 0.3941726457430993,
+        "overfit_gap_val_ll": 0.022898759205735808,
+        "fit_time_sec": 1.256
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.35368609995703765,
+        "val_log_loss": 0.3955716247704568,
+        "overfit_gap_val_ll": 0.04188552481341917,
+        "fit_time_sec": 2.11
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3857456908569416,
+        "val_log_loss": 0.39321781698340613,
+        "overfit_gap_val_ll": 0.007472126126464529,
+        "fit_time_sec": 0.805
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3796441494397479,
+        "val_log_loss": 0.3935844860050512,
+        "overfit_gap_val_ll": 0.013940336565303302,
+        "fit_time_sec": 1.267
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3684827093332931,
+        "val_log_loss": 0.39442536786411886,
+        "overfit_gap_val_ll": 0.02594265853082578,
+        "fit_time_sec": 1.921
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3765828644149182,
+        "val_log_loss": 0.39367994747252,
+        "overfit_gap_val_ll": 0.017097083057601825,
+        "fit_time_sec": 0.844
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3629896570950572,
+        "val_log_loss": 0.3948160017275,
+        "overfit_gap_val_ll": 0.03182634463244277,
+        "fit_time_sec": 1.189
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.33979525491151547,
+        "val_log_loss": 0.3970958219844107,
+        "overfit_gap_val_ll": 0.057300567072895214,
+        "fit_time_sec": 1.919
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3824250531753259,
+        "val_log_loss": 0.39343160012531914,
+        "overfit_gap_val_ll": 0.011006546949993257,
+        "fit_time_sec": 0.816
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3735065852005948,
+        "val_log_loss": 0.3939637149833269,
+        "overfit_gap_val_ll": 0.020457129782732064,
+        "fit_time_sec": 1.171
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3576551387106512,
+        "val_log_loss": 0.3953230998906731,
+        "overfit_gap_val_ll": 0.037667961180021914,
+        "fit_time_sec": 1.888
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.38649028514013406,
+        "val_log_loss": 0.3932542939384449,
+        "overfit_gap_val_ll": 0.00676400879831085,
+        "fit_time_sec": 0.987
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.381075059578285,
+        "val_log_loss": 0.39361830014136817,
+        "overfit_gap_val_ll": 0.012543240563083147,
+        "fit_time_sec": 1.125
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3711116589296487,
+        "val_log_loss": 0.39436192763253486,
+        "overfit_gap_val_ll": 0.023250268702886157,
+        "fit_time_sec": 1.856
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3677717644453185,
+        "val_log_loss": 0.3939405363825513,
+        "overfit_gap_val_ll": 0.02616877193723277,
+        "fit_time_sec": 0.972
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.34653040856968914,
+        "val_log_loss": 0.3950871821181153,
+        "overfit_gap_val_ll": 0.048556773548426135,
+        "fit_time_sec": 1.417
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.31080644972507054,
+        "val_log_loss": 0.39799681374745627,
+        "overfit_gap_val_ll": 0.08719036402238572,
+        "fit_time_sec": 2.348
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3784547166719433,
+        "val_log_loss": 0.3935402079534741,
+        "overfit_gap_val_ll": 0.015085491281530805,
+        "fit_time_sec": 0.936
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3658864654371459,
+        "val_log_loss": 0.39420441974790493,
+        "overfit_gap_val_ll": 0.028317954310759008,
+        "fit_time_sec": 1.345
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3436354578612707,
+        "val_log_loss": 0.39569618120906497,
+        "overfit_gap_val_ll": 0.05206072334779427,
+        "fit_time_sec": 2.283
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.384501932072279,
+        "val_log_loss": 0.3932174542520473,
+        "overfit_gap_val_ll": 0.008715522179768287,
+        "fit_time_sec": 0.933
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3772034786224935,
+        "val_log_loss": 0.39360361377657416,
+        "overfit_gap_val_ll": 0.016400135154080675,
+        "fit_time_sec": 1.266
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.36377672240845316,
+        "val_log_loss": 0.39441756749314694,
+        "overfit_gap_val_ll": 0.03064084508469378,
+        "fit_time_sec": 2.181
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3735697884030841,
+        "val_log_loss": 0.39365156681237706,
+        "overfit_gap_val_ll": 0.020081778409292983,
+        "fit_time_sec": 0.826
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3571822931070333,
+        "val_log_loss": 0.394724917305542,
+        "overfit_gap_val_ll": 0.03754262419850868,
+        "fit_time_sec": 1.294
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3291097599081957,
+        "val_log_loss": 0.3972813836748179,
+        "overfit_gap_val_ll": 0.06817162376662222,
+        "fit_time_sec": 2.061
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.38141696449387724,
+        "val_log_loss": 0.3934259537510686,
+        "overfit_gap_val_ll": 0.01200898925719135,
+        "fit_time_sec": 0.956
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.37151288180556696,
+        "val_log_loss": 0.3939136016279158,
+        "overfit_gap_val_ll": 0.022400719822348814,
+        "fit_time_sec": 1.24
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3537747009372796,
+        "val_log_loss": 0.39520328983344877,
+        "overfit_gap_val_ll": 0.04142858889616918,
+        "fit_time_sec": 2.037
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3861111863013382,
+        "val_log_loss": 0.39325082534804967,
+        "overfit_gap_val_ll": 0.0071396390467114434,
+        "fit_time_sec": 0.871
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3803071580482399,
+        "val_log_loss": 0.3935569620015708,
+        "overfit_gap_val_ll": 0.013249803953330919,
+        "fit_time_sec": 1.33
+      },
+      {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.36960226492314563,
+        "val_log_loss": 0.3942309982469319,
+        "overfit_gap_val_ll": 0.02462873332378629,
+        "fit_time_sec": 2.025
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.36405480086896275,
+        "val_log_loss": 0.39610891722001623,
+        "overfit_gap_val_ll": 0.032054116351053485,
+        "fit_time_sec": 0.809
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.34283423783656664,
+        "val_log_loss": 0.3996935743684013,
+        "overfit_gap_val_ll": 0.05685933653183467,
+        "fit_time_sec": 1.146
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.309251071776209,
+        "val_log_loss": 0.4068868270994132,
+        "overfit_gap_val_ll": 0.09763575532320423,
+        "fit_time_sec": 1.661
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3726906800915268,
+        "val_log_loss": 0.39487846966383017,
+        "overfit_gap_val_ll": 0.022187789572303385,
+        "fit_time_sec": 0.788
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.35727301846427195,
+        "val_log_loss": 0.39703326273032613,
+        "overfit_gap_val_ll": 0.03976024426605418,
+        "fit_time_sec": 1.263
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.33213622884743915,
+        "val_log_loss": 0.40164578922202826,
+        "overfit_gap_val_ll": 0.06950956037458911,
+        "fit_time_sec": 1.671
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3796124168170393,
+        "val_log_loss": 0.393976967816649,
+        "overfit_gap_val_ll": 0.014364550999609704,
+        "fit_time_sec": 0.785
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3690908277390537,
+        "val_log_loss": 0.3951057869880683,
+        "overfit_gap_val_ll": 0.02601495924901459,
+        "fit_time_sec": 1.179
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.351407235619391,
+        "val_log_loss": 0.39769518528569175,
+        "overfit_gap_val_ll": 0.04628794966630073,
+        "fit_time_sec": 1.602
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.36543677217464904,
+        "val_log_loss": 0.3958790756745631,
+        "overfit_gap_val_ll": 0.03044230349991406,
+        "fit_time_sec": 0.781
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3453624157345161,
+        "val_log_loss": 0.39945948192415176,
+        "overfit_gap_val_ll": 0.05409706618963567,
+        "fit_time_sec": 1.043
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3136136545552637,
+        "val_log_loss": 0.40587733835497625,
+        "overfit_gap_val_ll": 0.09226368379971256,
+        "fit_time_sec": 1.563
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.37327526515141857,
+        "val_log_loss": 0.39478316332545793,
+        "overfit_gap_val_ll": 0.021507898174039364,
+        "fit_time_sec": 0.77
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3583610992289915,
+        "val_log_loss": 0.3970618968757987,
+        "overfit_gap_val_ll": 0.03870079764680717,
+        "fit_time_sec": 1.105
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.33401608893804996,
+        "val_log_loss": 0.4013430221439963,
+        "overfit_gap_val_ll": 0.06732693320594635,
+        "fit_time_sec": 1.667
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.37997131909261417,
+        "val_log_loss": 0.3940042544229321,
+        "overfit_gap_val_ll": 0.014032935330317908,
+        "fit_time_sec": 0.796
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.36972797654493494,
+        "val_log_loss": 0.39514908559843004,
+        "overfit_gap_val_ll": 0.025421109053495095,
+        "fit_time_sec": 1.017
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "num_leaves": 4,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.35248454029898046,
+        "val_log_loss": 0.39775318101755885,
+        "overfit_gap_val_ll": 0.04526864071857839,
+        "fit_time_sec": 1.72
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.34564894263461965,
+        "val_log_loss": 0.3970910186245038,
+        "overfit_gap_val_ll": 0.05144207598988415,
+        "fit_time_sec": 0.868
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.310967265913545,
+        "val_log_loss": 0.4020479348678743,
+        "overfit_gap_val_ll": 0.09108066895432931,
+        "fit_time_sec": 1.232
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.25878066912274206,
+        "val_log_loss": 0.41131086360316094,
+        "overfit_gap_val_ll": 0.15253019448041888,
+        "fit_time_sec": 1.955
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3623309837669525,
+        "val_log_loss": 0.3952664086883782,
+        "overfit_gap_val_ll": 0.032935424921425704,
+        "fit_time_sec": 0.965
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3384994838592662,
+        "val_log_loss": 0.3979499567426665,
+        "overfit_gap_val_ll": 0.059450472883400274,
+        "fit_time_sec": 1.225
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.30019884234805194,
+        "val_log_loss": 0.4036816322166187,
+        "overfit_gap_val_ll": 0.10348278986856674,
+        "fit_time_sec": 1.98
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.37401094228694076,
+        "val_log_loss": 0.39399630827497717,
+        "overfit_gap_val_ll": 0.019985365988036408,
+        "fit_time_sec": 0.837
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3585626832253349,
+        "val_log_loss": 0.39537128525774745,
+        "overfit_gap_val_ll": 0.03680860203241254,
+        "fit_time_sec": 1.174
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3325691442677963,
+        "val_log_loss": 0.3982179144473842,
+        "overfit_gap_val_ll": 0.06564877017958787,
+        "fit_time_sec": 1.903
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.35111809909029323,
+        "val_log_loss": 0.39655886523670614,
+        "overfit_gap_val_ll": 0.0454407661464129,
+        "fit_time_sec": 0.887
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.32033476782367337,
+        "val_log_loss": 0.4016022961674553,
+        "overfit_gap_val_ll": 0.08126752834378193,
+        "fit_time_sec": 1.155
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.27331175609892383,
+        "val_log_loss": 0.41079444524689374,
+        "overfit_gap_val_ll": 0.1374826891479699,
+        "fit_time_sec": 1.977
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.36535750558962976,
+        "val_log_loss": 0.3952531800443001,
+        "overfit_gap_val_ll": 0.02989567445467034,
+        "fit_time_sec": 0.813
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.34393808693824146,
+        "val_log_loss": 0.3978133431073592,
+        "overfit_gap_val_ll": 0.05387525616911776,
+        "fit_time_sec": 1.181
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.309249092409256,
+        "val_log_loss": 0.40301287373856354,
+        "overfit_gap_val_ll": 0.09376378132930752,
+        "fit_time_sec": 1.932
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3759804363879468,
+        "val_log_loss": 0.39409864114946885,
+        "overfit_gap_val_ll": 0.01811820476152204,
+        "fit_time_sec": 0.775
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.36210084187928393,
+        "val_log_loss": 0.395328392470801,
+        "overfit_gap_val_ll": 0.03322755059151705,
+        "fit_time_sec": 1.21
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 200,
+        "train_log_loss": 0.3386873801829481,
+        "val_log_loss": 0.39826890887880156,
+        "overfit_gap_val_ll": 0.05958152869585348,
+        "fit_time_sec": 1.826
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.32799658490625827,
+        "val_log_loss": 0.3974253091188423,
+        "overfit_gap_val_ll": 0.069428724212584,
+        "fit_time_sec": 0.951
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.28131094009926827,
+        "val_log_loss": 0.4036112809145792,
+        "overfit_gap_val_ll": 0.12230034081531094,
+        "fit_time_sec": 1.384
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.35457683870873197,
+        "val_log_loss": 0.39528971472471747,
+        "overfit_gap_val_ll": 0.0407128760159855,
+        "fit_time_sec": 0.971
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.32453159494987943,
+        "val_log_loss": 0.39816997121514947,
+        "overfit_gap_val_ll": 0.07363837626527003,
+        "fit_time_sec": 1.341
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3704136250420538,
+        "val_log_loss": 0.3939077381739826,
+        "overfit_gap_val_ll": 0.02349411313192884,
+        "fit_time_sec": 0.932
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 30,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3517506822279559,
+        "val_log_loss": 0.3954006739169156,
+        "overfit_gap_val_ll": 0.043649991688959666,
+        "fit_time_sec": 1.343
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.34272194249215915,
+        "val_log_loss": 0.3967815316437096,
+        "overfit_gap_val_ll": 0.05405958915155046,
+        "fit_time_sec": 0.897
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3056183473654091,
+        "val_log_loss": 0.4028110832198477,
+        "overfit_gap_val_ll": 0.0971927358544386,
+        "fit_time_sec": 1.294
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3624224859627103,
+        "val_log_loss": 0.39532642267039103,
+        "overfit_gap_val_ll": 0.032903936707680714,
+        "fit_time_sec": 0.85
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 20.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.33827828010910355,
+        "val_log_loss": 0.3978630865974321,
+        "overfit_gap_val_ll": 0.059584806488328534,
+        "fit_time_sec": 1.308
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 50,
+        "train_log_loss": 0.3748521093399782,
+        "val_log_loss": 0.3940733407661928,
+        "overfit_gap_val_ll": 0.019221231426214624,
+        "fit_time_sec": 0.879
+      },
+      {
+        "learning_rate": 0.03,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "reg_lambda": 50.0,
+        "n_estimators": 100,
+        "train_log_loss": 0.3598499333299074,
+        "val_log_loss": 0.39515701729414254,
+        "overfit_gap_val_ll": 0.03530708396423515,
+        "fit_time_sec": 1.199
+      }
+    ]
+  },
+  "total_runtime_sec": 539.46
+}

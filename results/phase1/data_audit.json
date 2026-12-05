@@ -1,0 +1,72 @@
+{
+  "raw_record_count": 1399,
+  "invalid_record_count": 0,
+  "invalid_examples": [],
+  "valid_before_dedup": 1399,
+  "duplicate_draw_ids_removed": 0,
+  "duplicate_dates_removed": 0,
+  "clean_draw_count": 1399,
+  "label_matrix_shape": [
+    1399,
+    45
+  ],
+  "first_draw_id": "00198",
+  "first_draw_date": "2017-10-25",
+  "last_draw_id": "01596",
+  "last_draw_date": "2026-12-02",
+  "historical_draws_prior_to_archive": 197,
+  "missing_draw_ids_within_span": [],
+  "missing_count_within_span": 0,
+  "is_draw_id_strictly_increasing": true,
+  "is_date_strictly_increasing": true,
+  "all_rows_have_6_distinct_balls_in_1_45": true,
+  "schedule_pauses_over_7_days_count": 2,
+  "schedule_pauses_over_7_days": [
+    {
+      "draw_id": "00577",
+      "date": "2020-04-24",
+      "days_since_prev": 26
+    },
+    {
+      "draw_id": "00772",
+      "date": "2021-08-18",
+      "days_since_prev": 26
+    }
+  ],
+  "day_of_week_counts": {
+    "Wednesday": 467,
+    "Sunday": 467,
+    "Friday": 465
+  },
+  "fetch_metadata": {
+    "source": "github:vietvudanh/vietlott-data",
+    "url": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/main/data/power645.jsonl",
+    "dest_path": "D:\\vietlott-645-ml-benchmark\\data\\raw\\power645.jsonl",
+    "downloaded_at_utc": "2026-12-04T11:29:29.686428+00:00",
+    "status_code": 200,
+    "raw_line_count": 1399,
+    "file_size_bytes": 150737,
+    "sha256": "ddcdd4544d628d8bd71741c9c2c5dd366da6eb742725c7e39430ce748ecba9aa"
+  },
+  "official_cross_check": {
+    "checked": true,
+    "url": "https://www.vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/645",
+    "status_code": 200,
+    "parsed_count": 1,
+    "latest_draws": [
+      {
+        "id": "01596",
+        "date": "2026-12-02",
+        "result": [
+          4,
+          15,
+          29,
+          36,
+          39,
+          40
+        ]
+      }
+    ],
+    "note": "Parsed latest draw from Vietlott official page."
+  }
+}
