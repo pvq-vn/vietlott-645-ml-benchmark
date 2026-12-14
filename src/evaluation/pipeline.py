@@ -1,4 +1,4 @@
-"""Unified evaluation pipeline runner and prediction artifact persistence (Phase 4 ready)."""
+"""Khung đánh giá thống nhất trên 3 tập Train / Val / Test và lưu kết quả dự đoán cho GĐ4."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def evaluate_model_splits(
     seed: int = 42,
     extra_info: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Evaluate a model consistently on aligned Train (post-burn-in), Val, and Test splits."""
+    """Đánh giá đồng bộ một mô hình trên 3 tập Train (949 kỳ), Val (140 kỳ) và Test (210 kỳ)."""
     y_train_ml = y_all[split.train_ml_slice]
     y_val = y_all[split.val_slice]
     y_test = y_all[split.test_slice]
@@ -36,22 +36,23 @@ def evaluate_model_splits(
     val_metrics = evaluate_predictions(y_val, p_val, n_bootstrap=n_bootstrap, seed=seed + 10)
     test_metrics = evaluate_predictions(y_test, p_test, n_bootstrap=n_bootstrap, seed=seed + 20)
 
-    overfit_gap_ll = test_metrics["log_loss"] - train_metrics["log_loss"]
-    val_overfit_gap_ll = val_metrics["log_loss"] - train_metrics["log_loss"]
+    # Độ chênh lệch quá khớp: nếu Test Log Loss cao hơn nhiều so với Train Log Loss -> mô hình học vẹt
+    test_minus_train_gap = test_metrics["log_loss"] - train_metrics["log_loss"]
+    val_minus_train_gap = val_metrics["log_loss"] - train_metrics["log_loss"]
 
-    result = {
+    evaluation_result: dict[str, Any] = {
         "model_name": model_name,
         "model_group": model_group,
-        "hyperparams": hyperparams or {},
+        "hyperparams": hyperparams if hyperparams is not None else {},
         "train": train_metrics,
         "val": val_metrics,
         "test": test_metrics,
-        "overfit_gap_test_minus_train_ll": float(overfit_gap_ll),
-        "overfit_gap_val_minus_train_ll": float(val_overfit_gap_ll),
+        "overfit_gap_test_minus_train_ll": float(test_minus_train_gap),
+        "overfit_gap_val_minus_train_ll": float(val_minus_train_gap),
     }
     if extra_info:
-        result["extra"] = extra_info
-    return result
+        evaluation_result["extra"] = extra_info
+    return evaluation_result
 
 
 def save_prediction_artifact(
@@ -62,12 +63,13 @@ def save_prediction_artifact(
     p_test: np.ndarray,
     split: ChronologicalSplit,
 ) -> Path:
-    """Save predicted probability matrices for downstream Phase 4 Ensemble (Soft Voting / Stacking)."""
-    out_dir = resolve_path(output_dir) / "predictions"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{model_slug}.npz"
+    """Lưu ma trận xác suất dự đoán (Train/Val/Test) dạng .npz để dùng cho GĐ4 Ensemble và GĐ5."""
+    predictions_dir = resolve_path(output_dir) / "predictions"
+    predictions_dir.mkdir(parents=True, exist_ok=True)
+    artifact_path = predictions_dir / f"{model_slug}.npz"
+
     np.savez_compressed(
-        path,
+        artifact_path,
         p_train_ml=np.asarray(p_train_ml, dtype=np.float64),
         p_val=np.asarray(p_val, dtype=np.float64),
         p_test=np.asarray(p_test, dtype=np.float64),
@@ -78,33 +80,35 @@ def save_prediction_artifact(
         test_start=np.int64(split.test_start),
         test_end=np.int64(split.test_end),
     )
-    return path
+    return artifact_path
 
 
 def results_to_dataframe(results: list[dict[str, Any]]) -> pd.DataFrame:
-    """Flatten structured evaluation results into a clean summary DataFrame."""
-    rows: list[dict[str, Any]] = []
-    for r in results:
+    """Chuyển danh sách kết quả đánh giá chi tiết thành bảng DataFrame tổng hợp gọn gàng."""
+    summary_rows: list[dict[str, Any]] = []
+
+    for model_result in results:
         row = {
-            "model_name": r["model_name"],
-            "model_group": r["model_group"],
-            "train_avg_hits6": r["train"]["avg_hits_at_6"],
-            "train_hit_rate_ge3_pct": r["train"]["hit_rate_ge_3_pct"],
-            "train_log_loss": r["train"]["log_loss"],
-            "val_avg_hits6": r["val"]["avg_hits_at_6"],
-            "val_hit_rate_ge3_pct": r["val"]["hit_rate_ge_3_pct"],
-            "val_log_loss": r["val"]["log_loss"],
-            "test_avg_hits6": r["test"]["avg_hits_at_6"],
-            "test_hits6_ci_low": r["test"]["avg_hits_ci_95"][0],
-            "test_hits6_ci_high": r["test"]["avg_hits_ci_95"][1],
-            "test_hit_rate_ge3_pct": r["test"]["hit_rate_ge_3_pct"],
-            "test_log_loss": r["test"]["log_loss"],
-            "test_brier_score": r["test"]["brier_score"],
-            "test_prob_std": r["test"]["prob_std"],
-            "overfit_gap_ll": r["overfit_gap_test_minus_train_ll"],
+            "model_name": model_result["model_name"],
+            "model_group": model_result["model_group"],
+            "train_avg_hits6": model_result["train"]["avg_hits_at_6"],
+            "train_hit_rate_ge3_pct": model_result["train"]["hit_rate_ge_3_pct"],
+            "train_log_loss": model_result["train"]["log_loss"],
+            "val_avg_hits6": model_result["val"]["avg_hits_at_6"],
+            "val_hit_rate_ge3_pct": model_result["val"]["hit_rate_ge_3_pct"],
+            "val_log_loss": model_result["val"]["log_loss"],
+            "test_avg_hits6": model_result["test"]["avg_hits_at_6"],
+            "test_hits6_ci_low": model_result["test"]["avg_hits_ci_95"][0],
+            "test_hits6_ci_high": model_result["test"]["avg_hits_ci_95"][1],
+            "test_hit_rate_ge3_pct": model_result["test"]["hit_rate_ge_3_pct"],
+            "test_log_loss": model_result["test"]["log_loss"],
+            "test_brier_score": model_result["test"]["brier_score"],
+            "test_prob_std": model_result["test"]["prob_std"],
+            "overfit_gap_ll": model_result["overfit_gap_test_minus_train_ll"],
         }
-        rows.append(row)
-    return pd.DataFrame(rows)
+        summary_rows.append(row)
+
+    return pd.DataFrame(summary_rows)
 
 
 def persist_phase_results(
@@ -114,21 +118,23 @@ def persist_phase_results(
     filename_prefix: str,
     extra_payload: dict[str, Any] | None = None,
 ) -> tuple[Path, Path]:
-    """Save phase metrics to CSV and detailed JSON report."""
-    out_dir = resolve_path(output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    """Lưu bảng tóm tắt CSV và báo cáo chi tiết JSON của một giai đoạn thực nghiệm."""
+    output_directory = resolve_path(output_dir)
+    output_directory.mkdir(parents=True, exist_ok=True)
 
-    df = results_to_dataframe(results)
-    csv_path = out_dir / f"{filename_prefix}_summary.csv"
-    df.to_csv(csv_path, index=False, encoding="utf-8")
+    summary_df = results_to_dataframe(results)
+    csv_path = output_directory / f"{filename_prefix}_summary.csv"
+    summary_df.to_csv(csv_path, index=False, encoding="utf-8")
 
-    payload: dict[str, Any] = {
+    report_payload: dict[str, Any] = {
         "split": split_summary,
         "results": results,
     }
     if extra_payload:
-        payload.update(extra_payload)
+        report_payload.update(extra_payload)
 
-    json_path = out_dir / f"{filename_prefix}_report.json"
-    json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    json_path = output_directory / f"{filename_prefix}_report.json"
+    json_path.write_text(
+        json.dumps(report_payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     return csv_path, json_path

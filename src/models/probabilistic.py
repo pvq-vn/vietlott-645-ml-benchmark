@@ -1,6 +1,6 @@
-"""Probabilistic models for Mega 6/45:
-1. Smoothed Historical Frequency (Dirichlet / prior-centered Beta smoothing)
-2. First-Order Markov Chain (45 x 45 smoothed transition probability matrix)
+"""Các mô hình Xác suất ở Giai đoạn 2 cho Vietlott Mega 6/45:
+1. Tần suất lịch sử làm mượt Dirichlet (SmoothedFrequencyModel)
+2. Xích Markov bậc 1 với ma trận chuyển tiếp 45 x 45 (FirstOrderMarkovModel)
 """
 
 from __future__ import annotations
@@ -12,19 +12,21 @@ import numpy as np
 from src.config import K_DRAWN, N_NUMBERS, UNIFORM_PROB
 from src.models.base import BaseLotteryModel
 
-PRIOR_RATIO: float = N_NUMBERS / K_DRAWN  # 45 / 6 = 7.5
+# Tỷ lệ chuẩn hóa cho prior Dirichlet: 45 / 6 = 7.5
+# Đảm bảo tổng xác suất dự đoán của 45 bóng luôn bằng đúng 6.0 với mọi giá trị alpha >= 0.
+PRIOR_RATIO: float = N_NUMBERS / K_DRAWN
 
 
 class SmoothedFrequencyModel(BaseLotteryModel):
-    """Historical frequency estimator with Dirichlet/Laplace smoothing.
+    """Ước lượng tần suất xuất hiện lịch sử có làm mượt Dirichlet / Laplace.
 
-    Formula for ball i given count c_i in N prior draws:
-        p_i = (c_i + alpha) / (N + (45/6) * alpha) = (c_i + alpha) / (N + 7.5 * alpha)
+    Công thức cho quả bóng i khi có c_i lần xuất hiện trong N kỳ trước đó:
+        p_i = (c_i + alpha) / (N + 7.5 * alpha)
 
-    Properties:
-    - Sum_i p_i = (6N + 45*alpha) / (N + 7.5*alpha) = 6 exactly for all alpha >= 0.
-    - alpha = 0 recovers raw MLE empirical frequency c_i / N.
-    - alpha -> inf shrinks cleanly to the theoretical uniform prior 6 / 45.
+    Tính chất toán học quan trọng:
+    - Tổng p_i trên 45 bóng luôn bằng (6*N + 45*alpha) / (N + 7.5*alpha) = 6.0 chính xác.
+    - Khi alpha = 0: trở về tần suất thực nghiệm thuần túy (MLE = c_i / N).
+    - Khi alpha -> vô cực: xác suất co dần về mốc ngẫu nhiên đều 6 / 45.
     """
 
     name = "Smoothed Historical Frequency"
@@ -39,6 +41,7 @@ class SmoothedFrequencyModel(BaseLotteryModel):
             raise ValueError(f"alpha must be >= 0, got {alpha}")
         if mode not in ("static", "expanding"):
             raise ValueError(f"mode must be 'static' or 'expanding', got {mode}")
+
         self.alpha = float(alpha)
         self.mode = mode
         self.fitted_probs_: np.ndarray | None = None
@@ -49,69 +52,69 @@ class SmoothedFrequencyModel(BaseLotteryModel):
         return {"alpha": self.alpha, "mode": self.mode}
 
     def fit(self, y_train: np.ndarray) -> "SmoothedFrequencyModel":
-        """Fit frequency statistics on the training label matrix."""
-        yt = np.asarray(y_train, dtype=np.float64)
-        self.n_train_ = yt.shape[0]
-        self.train_counts_ = yt.sum(axis=0)
-        denom = self.n_train_ + PRIOR_RATIO * self.alpha
-        probs = (self.train_counts_ + self.alpha) / denom
-        self.fitted_probs_ = self._validate_probs(probs)
+        """Học vector tần suất làm mượt cố định từ tập Train."""
+        train_labels = np.asarray(y_train, dtype=np.float64)
+        self.n_train_ = train_labels.shape[0]
+        self.train_counts_ = train_labels.sum(axis=0)
+
+        denominator = self.n_train_ + PRIOR_RATIO * self.alpha
+        smoothed_probs = (self.train_counts_ + self.alpha) / denominator
+        self.fitted_probs_ = self._validate_probs(smoothed_probs)
         return self
 
     def predict_static(self, n_draws: int) -> np.ndarray:
-        """Broadcast Train-fitted frequency vector across `n_draws`."""
+        """Lặp lại vector xác suất đã học trên Train cho n_draws kỳ quay."""
         if self.fitted_probs_ is None:
             raise RuntimeError("Model must be fitted before predict_static.")
         return np.tile(self.fitted_probs_, (n_draws, 1))
 
     def predict_expanding(self, y_all: np.ndarray, start_idx: int, end_idx: int) -> np.ndarray:
-        """Strictly causal expanding-window prediction for draws [start_idx, end_idx).
+        """Dự đoán cuốn chiếu nhân quả (expanding window) cho các kỳ [start_idx, end_idx).
 
-        For each draw t in [start_idx, end_idx), probability is estimated solely from
-        cumulative counts in draws [0, t - 1] (zero future leakage).
+        Để dự đoán kỳ t, mô hình chỉ cộng dồn số lần xuất hiện từ kỳ 0 đến kỳ t - 1,
+        tuyệt đối không dùng thông tin của kỳ t hoặc các kỳ tương lai.
         """
-        ya = np.asarray(y_all, dtype=np.float64)
-        n_out = end_idx - start_idx
-        if n_out <= 0:
+        all_labels = np.asarray(y_all, dtype=np.float64)
+        output_count = end_idx - start_idx
+        if output_count <= 0:
             raise ValueError("end_idx must be > start_idx")
 
-        # Prefix sums: prefix[t] = sum(y_all[:t]) -> strictly draws 0..t-1
-        prefix = np.zeros((ya.shape[0] + 1, N_NUMBERS), dtype=np.float64)
-        prefix[1:] = np.cumsum(ya, axis=0)
+        # Tổng tiền tố: prefix_counts[t] = tổng số lần xuất hiện trong các kỳ 0..t-1
+        prefix_counts = np.zeros((all_labels.shape[0] + 1, N_NUMBERS), dtype=np.float64)
+        prefix_counts[1:] = np.cumsum(all_labels, axis=0)
 
-        t_indices = np.arange(start_idx, end_idx)
-        counts_before_t = prefix[t_indices]  # shape: (n_out, 45)
-        n_before_t = t_indices[:, None].astype(np.float64)
+        predicted_probs = np.empty((output_count, N_NUMBERS), dtype=np.float64)
+        for offset, draw_index in enumerate(range(start_idx, end_idx)):
+            if draw_index == 0:
+                # Kỳ đầu tiên chưa có lịch sử nên dùng phân bố đều 6/45
+                predicted_probs[offset] = UNIFORM_PROB
+            else:
+                counts_before_draw = prefix_counts[draw_index]
+                denominator = float(draw_index) + PRIOR_RATIO * self.alpha
+                predicted_probs[offset] = (counts_before_draw + self.alpha) / denominator
 
-        probs = np.empty((n_out, N_NUMBERS), dtype=np.float64)
-        zero_hist = t_indices == 0
-        if np.any(zero_hist):
-            probs[zero_hist] = UNIFORM_PROB
-        nonzero = ~zero_hist
-        if np.any(nonzero):
-            denom = n_before_t[nonzero] + PRIOR_RATIO * self.alpha
-            probs[nonzero] = (counts_before_t[nonzero] + self.alpha) / denom
-
-        return self._validate_probs(probs)
+        return self._validate_probs(predicted_probs)
 
     def predict_slice(self, y_all: np.ndarray, start_idx: int, end_idx: int) -> np.ndarray:
-        """Predict for slice [start_idx, end_idx) according to configured mode."""
+        """Dự đoán cho đoạn [start_idx, end_idx) theo chế độ đã cấu hình (static/expanding)."""
         if self.mode == "static":
             return self.predict_static(end_idx - start_idx)
         return self.predict_expanding(y_all, start_idx, end_idx)
 
 
 class FirstOrderMarkovModel(BaseLotteryModel):
-    """First-order Markov Chain over 45 balls via 45 x 45 smoothed transition matrix.
+    """Xích Markov bậc 1 trên 45 quả bóng bằng ma trận xác suất chuyển tiếp 45 x 45.
 
-    Transition probability from ball i in draw t-1 to ball j in draw t:
+    Xác suất chuyển tiếp từ bóng i ở kỳ t-1 sang bóng j ở kỳ t:
         M[i, j] = (C[i, j] + alpha) / (n_i + 7.5 * alpha)
-    where C[i, j] = count(i in S_{tau-1} and j in S_tau), n_i = count(i in S_{tau-1}).
-    Each row sums strictly to 6.
+    trong đó:
+    - C[i, j]: số cặp kỳ liên tiếp mà bóng i xuất hiện ở kỳ trước và bóng j xuất hiện ở kỳ sau.
+    - n_i: tổng số lần bóng i xuất hiện ở kỳ trước.
+    - Mỗi hàng của M có tổng đúng bằng 6.0.
 
-    Given previous draw binary vector y_{t-1} (6 active balls), predicted probability for draw t:
-        p_t = (1 / 6) * (y_{t-1} @ M)
-    which satisfies sum_j p_{t, j} = 6 and converges to uniform 6/45 as alpha -> inf.
+    Từ 6 bóng hoạt động ở kỳ liền trước y_{t-1}, xác suất dự đoán cho kỳ t là:
+        p_t = (y_{t-1} @ M) / 6
+    (tổng xác suất trên 45 bóng vẫn bằng đúng 6.0 và co về 6/45 khi alpha -> vô cực).
     """
 
     name = "First-Order Markov Chain"
@@ -126,6 +129,7 @@ class FirstOrderMarkovModel(BaseLotteryModel):
             raise ValueError(f"alpha must be >= 0, got {alpha}")
         if mode not in ("static", "expanding"):
             raise ValueError(f"mode must be 'static' or 'expanding', got {mode}")
+
         self.alpha = float(alpha)
         self.mode = mode
         self.transition_matrix_: np.ndarray | None = None
@@ -135,76 +139,97 @@ class FirstOrderMarkovModel(BaseLotteryModel):
     def get_params(self) -> dict[str, Any]:
         return {"alpha": self.alpha, "mode": self.mode}
 
-    def _matrix_from_counts(self, coocc: np.ndarray, prev_counts: np.ndarray) -> np.ndarray:
-        denom = prev_counts[:, None] + PRIOR_RATIO * self.alpha
-        # Safe fallback to uniform if a ball never appeared and alpha == 0
-        mat = np.where(denom > 0, (coocc + self.alpha) / np.where(denom > 0, denom, 1.0), UNIFORM_PROB)
-        return mat
+    def _matrix_from_counts(
+        self,
+        transition_counts: np.ndarray,
+        prev_ball_counts: np.ndarray,
+    ) -> np.ndarray:
+        """Tính ma trận chuyển tiếp 45 x 45 từ bảng đếm cặp liên tiếp và tần suất kỳ trước."""
+        denominators = prev_ball_counts[:, None] + PRIOR_RATIO * self.alpha
+        transition_matrix = np.full((N_NUMBERS, N_NUMBERS), UNIFORM_PROB, dtype=np.float64)
+
+        # Chỉ chia ở các hàng có mẫu số > 0; nếu bóng chưa từng xuất hiện và alpha = 0 thì giữ 6/45
+        for ball_index in range(N_NUMBERS):
+            row_denominator = float(denominators[ball_index, 0])
+            if row_denominator > 0.0:
+                transition_matrix[ball_index] = (
+                    transition_counts[ball_index] + self.alpha
+                ) / row_denominator
+
+        return transition_matrix
 
     def fit(self, y_train: np.ndarray) -> "FirstOrderMarkovModel":
-        """Estimate 45 x 45 transition matrix from consecutive training draw pairs."""
-        yt = np.asarray(y_train, dtype=np.float64)
-        if yt.shape[0] < 2:
+        """Ước lượng ma trận chuyển tiếp 45 x 45 từ các cặp kỳ liên tiếp trong tập Train."""
+        train_labels = np.asarray(y_train, dtype=np.float64)
+        if train_labels.shape[0] < 2:
             raise ValueError("Need at least 2 draws to fit 1st-order Markov Chain.")
-        y_prev = yt[:-1]
-        y_next = yt[1:]
-        self.cooccurrence_ = y_prev.T @ y_next  # (45, 45)
-        self.prev_counts_ = y_prev.sum(axis=0)  # (45,)
+
+        prev_draws = train_labels[:-1]
+        next_draws = train_labels[1:]
+        self.cooccurrence_ = prev_draws.T @ next_draws  # Kích thước (45, 45)
+        self.prev_counts_ = prev_draws.sum(axis=0)  # Kích thước (45,)
         self.transition_matrix_ = self._matrix_from_counts(self.cooccurrence_, self.prev_counts_)
         return self
 
     def predict_static(self, y_all: np.ndarray, start_idx: int, end_idx: int) -> np.ndarray:
-        """Predict draws [start_idx, end_idx) using Train-fitted transition matrix and y_{t-1}."""
+        """Dự đoán các kỳ [start_idx, end_idx) bằng ma trận chuyển tiếp cố định đã học trên Train."""
         if self.transition_matrix_ is None:
             raise RuntimeError("Model must be fitted before predict_static.")
-        ya = np.asarray(y_all, dtype=np.float64)
-        n_out = end_idx - start_idx
-        probs = np.empty((n_out, N_NUMBERS), dtype=np.float64)
 
-        for offset, t in enumerate(range(start_idx, end_idx)):
-            if t == 0:
-                probs[offset] = UNIFORM_PROB
+        all_labels = np.asarray(y_all, dtype=np.float64)
+        output_count = end_idx - start_idx
+        predicted_probs = np.empty((output_count, N_NUMBERS), dtype=np.float64)
+
+        for offset, draw_index in enumerate(range(start_idx, end_idx)):
+            if draw_index == 0:
+                predicted_probs[offset] = UNIFORM_PROB
             else:
-                probs[offset] = (ya[t - 1] @ self.transition_matrix_) / float(K_DRAWN)
+                prev_draw_vector = all_labels[draw_index - 1]
+                predicted_probs[offset] = (prev_draw_vector @ self.transition_matrix_) / float(K_DRAWN)
 
-        return self._validate_probs(probs)
+        return self._validate_probs(predicted_probs)
 
     def predict_expanding(self, y_all: np.ndarray, start_idx: int, end_idx: int) -> np.ndarray:
-        """Strictly causal expanding-window Markov prediction for draws [start_idx, end_idx).
+        """Dự đoán cuốn chiếu nhân quả (expanding window) cho Xích Markov bậc 1.
 
-        When predicting draw t, transition counts ONLY include pairs (tau-1 -> tau) for tau <= t-1.
+        Khi dự đoán kỳ t, bảng đếm chuyển tiếp chỉ gồm các cặp (tau-1 -> tau) với tau <= t-1.
+        Chỉ sau khi dự đoán xong kỳ t, kết quả thật của kỳ t mới được cộng thêm để dùng cho kỳ t+1.
         """
-        ya = np.asarray(y_all, dtype=np.float64)
-        n_out = end_idx - start_idx
-        probs = np.empty((n_out, N_NUMBERS), dtype=np.float64)
+        all_labels = np.asarray(y_all, dtype=np.float64)
+        output_count = end_idx - start_idx
+        predicted_probs = np.empty((output_count, N_NUMBERS), dtype=np.float64)
 
-        # Initialize counts with all pairs strictly before start_idx: (0->1) ... (start_idx-2 -> start_idx-1)
-        coocc = np.zeros((N_NUMBERS, N_NUMBERS), dtype=np.float64)
-        prev_counts = np.zeros(N_NUMBERS, dtype=np.float64)
+        # Khởi tạo bảng đếm từ toàn bộ các cặp chuyển tiếp nằm trước start_idx
+        transition_counts = np.zeros((N_NUMBERS, N_NUMBERS), dtype=np.float64)
+        prev_ball_counts = np.zeros(N_NUMBERS, dtype=np.float64)
         if start_idx >= 2:
-            y_prev_init = ya[: start_idx - 1]
-            y_next_init = ya[1:start_idx]
-            coocc = y_prev_init.T @ y_next_init
-            prev_counts = y_prev_init.sum(axis=0)
+            initial_prev_draws = all_labels[: start_idx - 1]
+            initial_next_draws = all_labels[1:start_idx]
+            transition_counts = initial_prev_draws.T @ initial_next_draws
+            prev_ball_counts = initial_prev_draws.sum(axis=0)
 
-        for offset, t in enumerate(range(start_idx, end_idx)):
-            if t == 0:
-                probs[offset] = UNIFORM_PROB
-            elif t == 1:
-                probs[offset] = UNIFORM_PROB
+        for offset, draw_index in enumerate(range(start_idx, end_idx)):
+            if draw_index < 2:
+                # Kỳ 0 và kỳ 1 chưa có cặp chuyển tiếp quá khứ nào nên dùng xác suất đều 6/45
+                predicted_probs[offset] = UNIFORM_PROB
             else:
-                mat = self._matrix_from_counts(coocc, prev_counts)
-                probs[offset] = (ya[t - 1] @ mat) / float(K_DRAWN)
+                current_transition_matrix = self._matrix_from_counts(
+                    transition_counts, prev_ball_counts
+                )
+                prev_draw_vector = all_labels[draw_index - 1]
+                predicted_probs[offset] = (
+                    prev_draw_vector @ current_transition_matrix
+                ) / float(K_DRAWN)
 
-            # After predicting draw t, reveal draw t to update counts for draw t+1
-            if t >= 1:
-                coocc += np.outer(ya[t - 1], ya[t])
-                prev_counts += ya[t - 1]
+            # Cập nhật lịch sử SAU khi đã dự đoán kỳ hiện tại (chống rò rỉ dữ liệu)
+            if draw_index >= 1:
+                transition_counts += np.outer(all_labels[draw_index - 1], all_labels[draw_index])
+                prev_ball_counts += all_labels[draw_index - 1]
 
-        return self._validate_probs(probs)
+        return self._validate_probs(predicted_probs)
 
     def predict_slice(self, y_all: np.ndarray, start_idx: int, end_idx: int) -> np.ndarray:
-        """Predict for slice [start_idx, end_idx) according to configured mode."""
+        """Dự đoán cho đoạn [start_idx, end_idx) theo chế độ đã cấu hình (static/expanding)."""
         if self.mode == "static":
             return self.predict_static(y_all, start_idx, end_idx)
         return self.predict_expanding(y_all, start_idx, end_idx)

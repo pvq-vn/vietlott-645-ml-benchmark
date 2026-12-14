@@ -1,0 +1,508 @@
+{
+  "all_base_models": [
+    "Smoothed Freq (Static)",
+    "Smoothed Freq (Expanding)",
+    "Markov 1st (Static)",
+    "Markov 1st (Expanding)",
+    "Logistic Reg (Tuned)",
+    "Random Forest (Tuned)",
+    "LightGBM (Tuned)",
+    "Sequence LSTM (Tuned)",
+    "Tabular MLP (Tuned)"
+  ],
+  "top3_diverse_models": [
+    "Smoothed Freq (Expanding)",
+    "Logistic Reg (Tuned)",
+    "Sequence LSTM (Tuned)"
+  ],
+  "soft_voting": {
+    "all9": {
+      "members": [
+        "Smoothed Freq (Static)",
+        "Smoothed Freq (Expanding)",
+        "Markov 1st (Static)",
+        "Markov 1st (Expanding)",
+        "Logistic Reg (Tuned)",
+        "Random Forest (Tuned)",
+        "LightGBM (Tuned)",
+        "Sequence LSTM (Tuned)",
+        "Tabular MLP (Tuned)"
+      ],
+      "optimized_val_log_loss": 0.3926299655071585,
+      "weights": {
+        "Smoothed Freq (Static)": 3.95997378450005e-17,
+        "Smoothed Freq (Expanding)": 0.9907410426085341,
+        "Markov 1st (Static)": 0.009258957391465721,
+        "Markov 1st (Expanding)": 8.947378212202598e-18,
+        "Logistic Reg (Tuned)": 3.545992474945529e-18,
+        "Random Forest (Tuned)": 9.850711409367322e-19,
+        "LightGBM (Tuned)": 5.1145152138183475e-18,
+        "Sequence LSTM (Tuned)": 5.656512358776736e-18,
+        "Tabular MLP (Tuned)": 5.967571720861618e-17
+      }
+    },
+    "top3": {
+      "members": [
+        "Smoothed Freq (Expanding)",
+        "Logistic Reg (Tuned)",
+        "Sequence LSTM (Tuned)"
+      ],
+      "optimized_val_log_loss": 0.392629969462741,
+      "weights": {
+        "Smoothed Freq (Expanding)": 1.0,
+        "Logistic Reg (Tuned)": 0.0,
+        "Sequence LSTM (Tuned)": 0.0
+      }
+    }
+  },
+  "stacking": {
+    "all9_probability": {
+      "space": "probability",
+      "best_C": 0.0001,
+      "intercept": -1.8719565799317575,
+      "standardized_coefficients": {
+        "Smoothed Freq (Static)": 0.00047382156229215276,
+        "Smoothed Freq (Expanding)": 0.0019638037270455723,
+        "Markov 1st (Static)": -0.0001253890578529674,
+        "Markov 1st (Expanding)": 0.000668187769580223,
+        "Logistic Reg (Tuned)": -0.0005843958799486104,
+        "Random Forest (Tuned)": -0.002272127499237939,
+        "LightGBM (Tuned)": -0.0006450920836594689,
+        "Sequence LSTM (Tuned)": -0.0007205381902172887,
+        "Tabular MLP (Tuned)": 0.0007770566377028833
+      },
+      "cv_log": [
+        {
+          "C": 0.0001,
+          "cv_val_log_loss": 0.3926976957118454
+        },
+        {
+          "C": 0.0005,
+          "cv_val_log_loss": 0.39276532629773
+        },
+        {
+          "C": 0.001,
+          "cv_val_log_loss": 0.3928208615917409
+        },
+        {
+          "C": 0.005,
+          "cv_val_log_loss": 0.3929844829684021
+        },
+        {
+          "C": 0.01,
+          "cv_val_log_loss": 0.39305818350864014
+        },
+        {
+          "C": 0.05,
+          "cv_val_log_loss": 0.39327153001449056
+        },
+        {
+          "C": 0.1,
+          "cv_val_log_loss": 0.39342828491003
+        },
+        {
+          "C": 0.5,
+          "cv_val_log_loss": 0.39388397495084765
+        },
+        {
+          "C": 1.0,
+          "cv_val_log_loss": 0.394081671969722
+        },
+        {
+          "C": 5.0,
+          "cv_val_log_loss": 0.3944655737800404
+        }
+      ]
+    },
+    "all9_logit": {
+      "space": "logit",
+      "best_C": 0.0001,
+      "intercept": -1.8719594403268003,
+      "standardized_coefficients": {
+        "Smoothed Freq (Static)": 0.0004739864899786741,
+        "Smoothed Freq (Expanding)": 0.001990804507680805,
+        "Markov 1st (Static)": -0.00012525101713226444,
+        "Markov 1st (Expanding)": 0.000675816848584137,
+        "Logistic Reg (Tuned)": -0.0005150019037526287,
+        "Random Forest (Tuned)": -0.002289760161339273,
+        "LightGBM (Tuned)": -0.0006661644922098273,
+        "Sequence LSTM (Tuned)": -0.0007620915024525887,
+        "Tabular MLP (Tuned)": 0.0007435027054470613
+      },
+      "cv_log": [
+        {
+          "C": 0.0001,
+          "cv_val_log_loss": 0.39269678019941573
+        },
+        {
+          "C": 0.0005,
+          "cv_val_log_loss": 0.39276186176344324
+        },
+        {
+          "C": 0.001,
+          "cv_val_log_loss": 0.3928142402439562
+        },
+        {
+          "C": 0.005,
+          "cv_val_log_loss": 0.3929642365348999
+        },
+        {
+          "C": 0.01,
+          "cv_val_log_loss": 0.3930378384573025
+        },
+        {
+          "C": 0.05,
+          "cv_val_log_loss": 0.39325476135879356
+        },
+        {
+          "C": 0.1,
+          "cv_val_log_loss": 0.39340496964280697
+        },
+        {
+          "C": 0.5,
+          "cv_val_log_loss": 0.39385993965202304
+        },
+        {
+          "C": 1.0,
+          "cv_val_log_loss": 0.3940400640918726
+        },
+        {
+          "C": 5.0,
+          "cv_val_log_loss": 0.39444904148908255
+        }
+      ]
+    },
+    "top3_probability": {
+      "space": "probability",
+      "best_C": 0.0001,
+      "intercept": -1.8718061447111647,
+      "standardized_coefficients": {
+        "Smoothed Freq (Expanding)": 0.001940723605963471,
+        "Logistic Reg (Tuned)": -0.0006716645042242462,
+        "Sequence LSTM (Tuned)": -0.0007405246321850582
+      },
+      "cv_log": [
+        {
+          "C": 0.0001,
+          "cv_val_log_loss": 0.39268097082106684
+        },
+        {
+          "C": 0.0005,
+          "cv_val_log_loss": 0.39270256176446516
+        },
+        {
+          "C": 0.001,
+          "cv_val_log_loss": 0.3927245745655125
+        },
+        {
+          "C": 0.005,
+          "cv_val_log_loss": 0.3928122339739408
+        },
+        {
+          "C": 0.01,
+          "cv_val_log_loss": 0.39284540899716525
+        },
+        {
+          "C": 0.05,
+          "cv_val_log_loss": 0.3929282376285034
+        },
+        {
+          "C": 0.1,
+          "cv_val_log_loss": 0.3929633877085251
+        },
+        {
+          "C": 0.5,
+          "cv_val_log_loss": 0.3929988935379052
+        },
+        {
+          "C": 1.0,
+          "cv_val_log_loss": 0.39300657805459915
+        },
+        {
+          "C": 5.0,
+          "cv_val_log_loss": 0.39301308930917167
+        }
+      ]
+    },
+    "top3_logit": {
+      "space": "logit",
+      "best_C": 0.0001,
+      "intercept": -1.8718053351594361,
+      "standardized_coefficients": {
+        "Smoothed Freq (Expanding)": 0.00196603730755657,
+        "Logistic Reg (Tuned)": -0.0006042624752648432,
+        "Sequence LSTM (Tuned)": -0.0007867495082629568
+      },
+      "cv_log": [
+        {
+          "C": 0.0001,
+          "cv_val_log_loss": 0.3926807404474319
+        },
+        {
+          "C": 0.0005,
+          "cv_val_log_loss": 0.39270148279731903
+        },
+        {
+          "C": 0.001,
+          "cv_val_log_loss": 0.39272254333883566
+        },
+        {
+          "C": 0.005,
+          "cv_val_log_loss": 0.3928054487672411
+        },
+        {
+          "C": 0.01,
+          "cv_val_log_loss": 0.3928363322438071
+        },
+        {
+          "C": 0.05,
+          "cv_val_log_loss": 0.3929103225741161
+        },
+        {
+          "C": 0.1,
+          "cv_val_log_loss": 0.3929427359286602
+        },
+        {
+          "C": 0.5,
+          "cv_val_log_loss": 0.3929741039547841
+        },
+        {
+          "C": 1.0,
+          "cv_val_log_loss": 0.3929815434961929
+        },
+        {
+          "C": 5.0,
+          "cv_val_log_loss": 0.39298849862183804
+        }
+      ]
+    }
+  },
+  "prediction_correlation_val": {
+    "labels": [
+      "Smoothed Freq (Static)",
+      "Smoothed Freq (Expanding)",
+      "Markov 1st (Static)",
+      "Markov 1st (Expanding)",
+      "Logistic Reg (Tuned)",
+      "Random Forest (Tuned)",
+      "LightGBM (Tuned)",
+      "Sequence LSTM (Tuned)",
+      "Tabular MLP (Tuned)"
+    ],
+    "matrix": [
+      [
+        1.0,
+        0.952597,
+        0.680285,
+        0.651945,
+        0.923327,
+        0.60134,
+        0.885859,
+        0.792861,
+        0.650582
+      ],
+      [
+        0.952597,
+        1.0,
+        0.648053,
+        0.684734,
+        0.873586,
+        0.562351,
+        0.838106,
+        0.759579,
+        0.609183
+      ],
+      [
+        0.680285,
+        0.648053,
+        1.0,
+        0.960996,
+        0.65216,
+        0.507025,
+        0.644644,
+        0.625175,
+        0.480732
+      ],
+      [
+        0.651945,
+        0.684734,
+        0.960996,
+        1.0,
+        0.61888,
+        0.475941,
+        0.611764,
+        0.600911,
+        0.45284
+      ],
+      [
+        0.923327,
+        0.873586,
+        0.65216,
+        0.61888,
+        1.0,
+        0.762861,
+        0.938623,
+        0.819265,
+        0.76479
+      ],
+      [
+        0.60134,
+        0.562351,
+        0.507025,
+        0.475941,
+        0.762861,
+        1.0,
+        0.77208,
+        0.56178,
+        0.70027
+      ],
+      [
+        0.885859,
+        0.838106,
+        0.644644,
+        0.611764,
+        0.938623,
+        0.77208,
+        1.0,
+        0.78981,
+        0.718246
+      ],
+      [
+        0.792861,
+        0.759579,
+        0.625175,
+        0.600911,
+        0.819265,
+        0.56178,
+        0.78981,
+        1.0,
+        0.593666
+      ],
+      [
+        0.650582,
+        0.609183,
+        0.480732,
+        0.45284,
+        0.76479,
+        0.70027,
+        0.718246,
+        0.593666,
+        1.0
+      ]
+    ]
+  },
+  "prediction_correlation_test": {
+    "labels": [
+      "Smoothed Freq (Static)",
+      "Smoothed Freq (Expanding)",
+      "Markov 1st (Static)",
+      "Markov 1st (Expanding)",
+      "Logistic Reg (Tuned)",
+      "Random Forest (Tuned)",
+      "LightGBM (Tuned)",
+      "Sequence LSTM (Tuned)",
+      "Tabular MLP (Tuned)"
+    ],
+    "matrix": [
+      [
+        1.0,
+        0.853993,
+        0.682026,
+        0.587916,
+        0.914018,
+        0.681861,
+        0.89611,
+        0.790347,
+        0.676579
+      ],
+      [
+        0.853993,
+        1.0,
+        0.582935,
+        0.684611,
+        0.761522,
+        0.552472,
+        0.744855,
+        0.694439,
+        0.561051
+      ],
+      [
+        0.682026,
+        0.582935,
+        1.0,
+        0.8812,
+        0.640756,
+        0.542102,
+        0.655935,
+        0.622369,
+        0.484882
+      ],
+      [
+        0.587916,
+        0.684611,
+        0.8812,
+        1.0,
+        0.540191,
+        0.449368,
+        0.552282,
+        0.550066,
+        0.406931
+      ],
+      [
+        0.914018,
+        0.761522,
+        0.640756,
+        0.540191,
+        1.0,
+        0.817616,
+        0.937301,
+        0.824008,
+        0.798616
+      ],
+      [
+        0.681861,
+        0.552472,
+        0.542102,
+        0.449368,
+        0.817616,
+        1.0,
+        0.820043,
+        0.629466,
+        0.708778
+      ],
+      [
+        0.89611,
+        0.744855,
+        0.655935,
+        0.552282,
+        0.937301,
+        0.820043,
+        1.0,
+        0.797209,
+        0.739331
+      ],
+      [
+        0.790347,
+        0.694439,
+        0.622369,
+        0.550066,
+        0.824008,
+        0.629466,
+        0.797209,
+        1.0,
+        0.63325
+      ],
+      [
+        0.676579,
+        0.561051,
+        0.484882,
+        0.406931,
+        0.798616,
+        0.708778,
+        0.739331,
+        0.63325,
+        1.0
+      ]
+    ]
+  }
+}

@@ -16,3 +16,6 @@ Thumbs.db
 # Large intermediate model binaries (optional: keep metrics & summaries tracked)
 *.pkl
 *.joblib
+
+# Defense slides (LaTeX / HUST Beamer Theme - local only)
+Slide/

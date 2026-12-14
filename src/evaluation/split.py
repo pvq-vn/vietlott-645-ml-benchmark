@@ -1,4 +1,4 @@
-"""Strict chronological Train / Validation / Test splitting for time-series draws."""
+"""Chia tập dữ liệu tuần tự theo thời gian (Train / Validation / Test) không xáo trộn."""
 
 from __future__ import annotations
 
@@ -11,13 +11,15 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class ChronologicalSplit:
-    """Index boundaries for disjoint chronological Train / Validation / Test partitions.
+    """Lưu trữ các mốc chỉ số chia 3 tập rời nhau theo đúng trình tự thời gian.
 
-    All splits satisfy:
+    Quy tắc chống rò rỉ dữ liệu:
       0 <= train_start < train_end == val_start < val_end == test_start < test_end == n_total
-    and for ML models with lookback `min_history`:
-      train_eval_start = min_history < train_end
-    so Validation and Test partitions are 100% identical across ALL model families.
+    Với 100 kỳ khởi động (min_history = 100):
+      train_ml_slice = [min_history, train_end) -> 949 kỳ Train sau khởi động
+      val_slice      = [val_start, val_end)     -> 140 kỳ Validation
+      test_slice     = [test_start, test_end)   -> 210 kỳ Test
+    Nhờ đó, mọi họ mô hình (Xác suất, ML, Học sâu, Ensemble) đều chấm điểm trên đúng cùng một tập kỳ.
     """
 
     n_total: int
@@ -31,19 +33,22 @@ class ChronologicalSplit:
 
     @property
     def train_slice(self) -> slice:
+        """Toàn bộ tập Train (gồm cả 100 kỳ khởi động đầu tiên dùng để tích lũy lịch sử)."""
         return slice(self.train_start, self.train_end)
 
     @property
     def train_ml_slice(self) -> slice:
-        """Aligned training slice starting after lookback burn-in (`min_history`)."""
+        """Tập Train đồng nhất dùng để huấn luyện ML/DL và chấm điểm (bỏ 100 kỳ khởi động)."""
         return slice(self.min_history, self.train_end)
 
     @property
     def val_slice(self) -> slice:
+        """Tập Validation dùng để tinh chỉnh siêu tham số và học trọng số/meta-learner Ensemble."""
         return slice(self.val_start, self.val_end)
 
     @property
     def test_slice(self) -> slice:
+        """Tập Test khóa kín, chỉ dùng đánh giá cuối cùng."""
         return slice(self.test_start, self.test_end)
 
     @property
@@ -62,9 +67,9 @@ class ChronologicalSplit:
     def n_test(self) -> int:
         return self.test_end - self.test_start
 
-    def summary(self, df: pd.DataFrame | None = None) -> dict[str, Any]:
-        """Return structured metadata describing the split boundaries and dates."""
-        info: dict[str, Any] = {
+    def summary(self, draws_df: pd.DataFrame | None = None) -> dict[str, Any]:
+        """Trả về thông tin tóm tắt ranh giới, số lượng kỳ và khoảng ngày của từng tập."""
+        split_metadata: dict[str, Any] = {
             "n_total": self.n_total,
             "min_history": self.min_history,
             "train": {
@@ -88,21 +93,25 @@ class ChronologicalSplit:
                 "ratio": round(self.n_test / self.n_total, 4),
             },
         }
-        if df is not None:
-            for name, sl in [
+
+        if draws_df is not None:
+            partition_slices = [
                 ("train", self.train_slice),
                 ("val", self.val_slice),
                 ("test", self.test_slice),
-            ]:
-                sub = df.iloc[sl]
-                info[name]["first_draw_id"] = str(sub["draw_id"].iloc[0])
-                info[name]["last_draw_id"] = str(sub["draw_id"].iloc[-1])
-                info[name]["first_date"] = str(sub["date"].iloc[0])
-                info[name]["last_date"] = str(sub["date"].iloc[-1])
-            sub_ml = df.iloc[self.train_ml_slice]
-            info["train"]["ml_first_draw_id"] = str(sub_ml["draw_id"].iloc[0])
-            info["train"]["ml_first_date"] = str(sub_ml["date"].iloc[0])
-        return info
+            ]
+            for partition_name, partition_slice in partition_slices:
+                subset_df = draws_df.iloc[partition_slice]
+                split_metadata[partition_name]["first_draw_id"] = str(subset_df["draw_id"].iloc[0])
+                split_metadata[partition_name]["last_draw_id"] = str(subset_df["draw_id"].iloc[-1])
+                split_metadata[partition_name]["first_date"] = str(subset_df["date"].iloc[0])
+                split_metadata[partition_name]["last_date"] = str(subset_df["date"].iloc[-1])
+
+            train_ml_df = draws_df.iloc[self.train_ml_slice]
+            split_metadata["train"]["ml_first_draw_id"] = str(train_ml_df["draw_id"].iloc[0])
+            split_metadata["train"]["ml_first_date"] = str(train_ml_df["date"].iloc[0])
+
+        return split_metadata
 
 
 def create_chronological_split(
@@ -113,11 +122,10 @@ def create_chronological_split(
     min_history: int = 100,
     df: pd.DataFrame | None = None,
 ) -> ChronologicalSplit:
-    """Create a strictly chronological, non-overlapping Train/Val/Test split."""
-    if not np.isclose(train_ratio + val_ratio + test_ratio, 1.0, atol=1e-6):
-        raise ValueError(
-            f"Split ratios must sum to 1.0, got {train_ratio + val_ratio + test_ratio}"
-        )
+    """Tạo bộ mốc chia Train / Validation / Test tuần tự thời gian, không chồng lấn."""
+    ratio_sum = train_ratio + val_ratio + test_ratio
+    if not np.isclose(ratio_sum, 1.0, atol=1e-6):
+        raise ValueError(f"Split ratios must sum to 1.0, got {ratio_sum}")
     if n_total <= min_history + 20:
         raise ValueError(f"Dataset too small ({n_total}) for min_history={min_history}.")
 
@@ -141,15 +149,15 @@ def create_chronological_split(
         min_history=min_history,
     )
 
-    # Verify strict temporal ordering if DataFrame is supplied
+    # Kiểm tra chắc chắn ngày quay ở tập trước luôn nhỏ hơn hẳn ngày quay ở tập sau
     if df is not None:
         if len(df) != n_total:
             raise ValueError(f"len(df)={len(df)} != n_total={n_total}")
-        dates = pd.to_datetime(df["date"])
-        assert dates.iloc[split.train_end - 1] < dates.iloc[split.val_start], (
+        draw_dates = pd.to_datetime(df["date"])
+        assert draw_dates.iloc[split.train_end - 1] < draw_dates.iloc[split.val_start], (
             "Temporal overlap between Train and Val!"
         )
-        assert dates.iloc[split.val_end - 1] < dates.iloc[split.test_start], (
+        assert draw_dates.iloc[split.val_end - 1] < draw_dates.iloc[split.test_start], (
             "Temporal overlap between Val and Test!"
         )
 
