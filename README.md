@@ -16,7 +16,7 @@ vietlott-645-ml-benchmark/
 ├── data/
 │   ├── raw/power645.jsonl          # Dữ liệu gốc tải từ vietvudanh/vietlott-data
 │   └── processed/
-│       ├── mega645_clean.csv       # 1.399 kỳ quay sạch (#00198 -> #01596)
+│       ├── mega645_clean.csv       # 1.404 kỳ quay sạch (#00198 -> #01601)
 │       └── mega645_labels.npz      # Ma trận nhãn nhị phân T x 45
 ├── docs/
 │   └── HUONG_DAN_DOC_CODE.md       # Hướng dẫn đọc hiểu mã nguồn cho sinh viên bảo vệ đồ án
@@ -25,10 +25,10 @@ vietlott-645-ml-benchmark/
 ├── src/
 │   ├── config.py                   # Hằng số toán học lý thuyết (Siêu bội, Entropy, Brier) & loader
 │   ├── data/
-│   │   ├── fetch.py                # Tải dữ liệu GitHub + đối soát chỉ đọc với vietlott.vn
+│   │   ├── fetch.py                # Tải dữ liệu JSONL từ vietvudanh/vietlott-data & tính SHA-256
 │   │   └── preprocess.py           # Kiểm định toàn vẹn, loại trùng, sắp xếp thời gian, mã hóa T x 45
 │   ├── evaluation/
-│   │   ├── split.py                # Chia tập tuần tự thời gian chặt chẽ (949 / 140 / 210)
+│   │   ├── split.py                # Chia tập tuần tự thời gian chặt chẽ (953 / 140 / 211)
 │   │   ├── metrics.py              # Hits@6, Hit Rate >= 3, Log Loss, Brier, Bootstrap CI 95%
 │   │   ├── pipeline.py             # Khung đánh giá thống nhất & lưu prediction artifacts .npz
 │   │   └── statistics.py           # Paired Bootstrap (5.000 lần), Wilcoxon, t-test, Holm-Bonferroni
@@ -42,7 +42,7 @@ vietlott-645-ml-benchmark/
 │       ├── dl_models.py            # PyTorch CPU: Sequence LSTM (W x 45) & Tabular MLP (228)
 │       └── ensemble.py             # Soft Voting (Equal & SLSQP trên Val) & Stacking (Prob/Logit trên Val)
 ├── scripts/
-│   ├── run_phase1_data.py          # Chạy GĐ 1: Thu thập, đối soát, làm sạch, kiểm định
+│   ├── run_phase1_data.py          # Chạy GĐ 1: Thu thập dữ liệu GitHub, làm sạch, kiểm định
 │   ├── run_phase2_probabilistic.py # Chạy GĐ 2: Baseline & Mô hình Xác suất
 │   ├── run_phase3_ml.py            # Chạy GĐ 3: 228 đặc trưng & Học máy cổ điển (LR, RF, LightGBM)
 │   ├── run_phase3b_dl.py           # Chạy GĐ 3B: Học sâu PyTorch trên CPU (LSTM & MLP, 3 seeds)
@@ -90,40 +90,40 @@ py -3.12 -m venv .venv
 
 ## 3. Tóm tắt kết quả thực nghiệm toàn đồ án (GĐ 1–5)
 
-- **Dữ liệu sạch (`#00198` ngày `2017-10-25` → `#01596` ngày `2026-12-02`):** **1.399 kỳ quay** hợp lệ liên tiếp (0 lỗi, 0 trùng, 0 kỳ thiếu trong khoảng, đối soát khớp 100% với `vietlott.vn`). Kiểm định tính đều hiệu chỉnh siêu bội cho $\chi^2_{\text{exact}} = 33.84$ ($p = 0.8659$), tự tương quan bậc 1 trung bình `-0.0016`.
-- **Phân chia tuần tự thống nhất (100 kỳ khởi động burn-in):** **949 kỳ Train / 140 kỳ Validation / 210 kỳ Test**.
+- **Dữ liệu sạch (`#00198` ngày `2017-10-25` → `#01601` ngày `2026-12-13`):** **1.404 kỳ quay** hợp lệ liên tiếp tải từ kho dữ liệu mở `vietvudanh/vietlott-data` (0 lỗi, 0 trùng, 0 kỳ thiếu trong khoảng). Kiểm định tính đều hiệu chỉnh siêu bội cho $\chi^2_{\text{exact}} = 33.46$ ($p = 0.8762$), tự tương quan bậc 1 trung bình `-0.0016`.
+- **Phân chia tuần tự thống nhất (100 kỳ khởi động burn-in):** **953 kỳ Train / 140 kỳ Validation / 211 kỳ Test**.
 - **Mốc lý thuyết ngẫu nhiên đều (`p = 6/45`):** `Log Loss = 0.392674` | `Brier = 0.115556` | `Avg Hits@6 = 0.8000` | `Hit Rate >= 3 = 2.38%`.
-- **Mô phỏng Monte Carlo (1.000 lượt trên 210 kỳ Test):** `Avg Hits@6 = 0.7979 ± 0.0538` (dải 95%: `[0.7000, 0.9048]`), `Hit Rate >= 3 = 2.33% ± 1.09%`.
+- **Mô phỏng Monte Carlo (1.000 lượt trên 211 kỳ Test):** `Avg Hits@6 = 0.8023 ± 0.0531` (dải 95%: `[0.6967, 0.9052]`), `Hit Rate >= 3 = 2.41% ± 1.04%`.
 
 | Giai đoạn | Mô hình | Nhóm | Train LL | Val LL | Test LL | Test Brier | Gap (Test−Train) | Test Hits@6 | Test HR ≥ 3 |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | Reference | **Theoretical Uniform (`p = 6/45`)** | Theory | 0.39267 | 0.39267 | **0.39267** | 0.11556 | +0.00000 | 0.8000 | 2.38% |
-| Reference | **Monte Carlo (1,000 trials)** | Monte Carlo | — | — | **0.39267** | 0.11556 | +0.00000 | 0.7979 | 2.33% |
-| Phase 2 | Uniform Random Baseline | Baseline | 0.39267 | 0.39267 | 0.39267 | 0.11556 | +0.00000 | 0.7762 | 3.33% |
-| Phase 2 | Smoothed Frequency (Static, α=1000) | Probabilistic | 0.39259 | 0.39267 | 0.39271 | 0.11556 | +0.00012 | 0.7762 | 3.33% |
-| Phase 2 | Smoothed Frequency (Expanding, α=250) | Probabilistic | 0.39275 | 0.39263 | 0.39287 | 0.11560 | +0.00012 | 0.7524 | 1.90% |
-| Phase 2 | Markov Chain 1st-Order (Static, α=1000) | Probabilistic | 0.39255 | 0.39268 | **0.39267** | 0.11555 | +0.00012 | 0.8000 | 1.43% |
-| Phase 2 | Markov Chain 1st-Order (Expanding, α=250) | Probabilistic | 0.39268 | 0.39267 | **0.39267** | 0.11555 | −0.00001 | 0.8381 | 2.86% |
-| Phase 3 | Logistic Regression (Tuned, C=1e-4) | Machine Learning | 0.38976 | 0.39314 | 0.39320 | 0.11567 | +0.00344 | 0.7619 | 2.38% |
-| Phase 3 | Random Forest (Tuned, d=2, leaf=50) | Machine Learning | 0.37572 | 0.39387 | 0.39357 | 0.11576 | +0.01786 | 0.8429 | 2.38% |
-| Phase 3 | LightGBM (Tuned, lr=0.01, λ=50) | Machine Learning | 0.38450 | 0.39322 | 0.39326 | 0.11569 | +0.00876 | 0.7810 | 2.38% |
-| Phase 3B | Sequence LSTM (Tuned, 3-Seed Avg) | Deep Learning | 0.39183 | 0.39283 | 0.39279 | 0.11558 | +0.00096 | 0.8476 | 4.29% |
-| Phase 3B | Tabular MLP (Tuned, 3-Seed Avg) | Deep Learning | 0.38623 | 0.39316 | 0.39341 | 0.11572 | +0.00718 | 0.8000 | 1.43% |
-| Phase 4 | Soft Voting Equal (All 9 Base) | Ensemble | 0.38845 | 0.39285 | 0.39287 | 0.11560 | +0.00442 | 0.8143 | 2.86% |
-| Phase 4 | Soft Voting Weighted (All 9 Base) | Ensemble | 0.39275 | 0.39263 | 0.39287 | 0.11560 | +0.00012 | 0.7286 | 1.90% |
-| Phase 4 | Soft Voting Equal (Top-3 Diverse) | Ensemble | 0.39137 | 0.39282 | 0.39290 | 0.11561 | +0.00153 | 0.7857 | 1.90% |
-| Phase 4 | Soft Voting Weighted (Top-3 Diverse) | Ensemble | 0.39275 | 0.39263 | 0.39287 | 0.11560 | +0.00012 | 0.7524 | 1.90% |
-| Phase 4 | Stacking LR (Prob Space, All 9 Base) | Ensemble | 0.39311 | 0.39266 | **0.39268** | 0.11556 | −0.00043 | 0.7905 | 2.86% |
-| Phase 4 | Stacking LR (Logit Space, All 9 Base) | Ensemble | 0.39310 | 0.39266 | **0.39268** | 0.11556 | −0.00042 | 0.7905 | 2.86% |
-| Phase 4 | Stacking LR (Prob Space, Top-3 Diverse) | Ensemble | 0.39272 | 0.39267 | **0.39268** | 0.11556 | −0.00004 | 0.7048 | 0.95% |
-| Phase 4 | Stacking LR (Logit Space, Top-3 Diverse) | Ensemble | 0.39272 | 0.39267 | **0.39268** | 0.11556 | −0.00004 | 0.7048 | 0.95% |
-| *Diag* | *Logistic Reg (Weak Reg, C=1.0)* | *Overfit Diag* | *0.19686* | *2.16626* | *2.17559* | *0.32464* | *+1.97873* | *0.9000* | *2.86%* |
-| *Diag* | *Random Forest (Unpruned)* | *Overfit Diag* | *0.09852* | *0.42649* | *0.42601* | *0.12710* | *+0.32750* | *0.9000* | *5.24%* |
-| *Diag* | *LightGBM (Default)* | *Overfit Diag* | *0.00471* | *0.65433* | *0.64169* | *0.12978* | *+0.63699* | *0.8000* | *1.90%* |
-| *Diag* | *Sequence LSTM (Overfit Diag)* | *Overfit Diag* | *0.00458* | *1.13980* | *1.11533* | *0.17585* | *+1.11074* | *0.8095* | *2.86%* |
-| *Diag* | *Tabular MLP (Overfit Diag)* | *Overfit Diag* | *0.00033* | *1.61447* | *1.61496* | *0.18048* | *+1.61463* | *0.9048* | *2.86%* |
+| Reference | **Monte Carlo (1,000 trials)** | Monte Carlo | — | — | **0.39267** | 0.11556 | +0.00000 | 0.8023 | 2.41% |
+| Phase 2 | Uniform Random Baseline | Baseline | 0.39267 | 0.39267 | 0.39267 | 0.11556 | +0.00000 | 0.7299 | 1.90% |
+| Phase 2 | Smoothed Frequency (Static, α=1000) | Probabilistic | 0.39259 | 0.39267 | 0.39271 | 0.11556 | +0.00012 | 0.7441 | 2.37% |
+| Phase 2 | Smoothed Frequency (Expanding, α=500) | Probabilistic | 0.39271 | 0.39265 | 0.39278 | 0.11558 | +0.00007 | 0.7488 | 1.90% |
+| Phase 2 | Markov Chain 1st-Order (Static, α=1000) | Probabilistic | 0.39255 | 0.39267 | **0.39267** | 0.11555 | +0.00012 | 0.8104 | 1.90% |
+| Phase 2 | Markov Chain 1st-Order (Expanding, α=250) | Probabilistic | 0.39268 | 0.39267 | **0.39267** | 0.11556 | −0.00001 | 0.8389 | 2.84% |
+| Phase 3 | Logistic Regression (Tuned, C=1e-4) | Machine Learning | 0.38976 | 0.39315 | 0.39321 | 0.11568 | +0.00345 | 0.7678 | 1.42% |
+| Phase 3 | Random Forest (Tuned, d=2, leaf=50) | Machine Learning | 0.37572 | 0.39394 | 0.39360 | 0.11577 | +0.01788 | 0.8341 | 2.84% |
+| Phase 3 | LightGBM (Tuned, lr=0.01, λ=50) | Machine Learning | 0.38444 | 0.39325 | 0.39321 | 0.11568 | +0.00877 | 0.7867 | 1.90% |
+| Phase 3B | Sequence LSTM (Tuned, 3-Seed Avg) | Deep Learning | 0.39230 | 0.39267 | 0.39283 | 0.11559 | +0.00054 | 0.8436 | 2.37% |
+| Phase 3B | Tabular MLP (Tuned, 3-Seed Avg) | Deep Learning | 0.38926 | 0.39307 | 0.39328 | 0.11570 | +0.00402 | 0.8057 | 1.90% |
+| Phase 4 | Soft Voting Equal (All 9 Base) | Ensemble | 0.38883 | 0.39284 | 0.39285 | 0.11560 | +0.00402 | 0.7962 | 1.90% |
+| Phase 4 | Soft Voting Weighted (All 9 Base) | Ensemble | 0.39258 | 0.39265 | 0.39279 | 0.11558 | +0.00020 | 0.7488 | 2.37% |
+| Phase 4 | Soft Voting Equal (Top-3 Diverse) | Ensemble | 0.39150 | 0.39276 | 0.39287 | 0.11560 | +0.00137 | 0.7962 | 1.42% |
+| Phase 4 | Soft Voting Weighted (Top-3 Diverse) | Ensemble | 0.39258 | 0.39265 | 0.39279 | 0.11558 | +0.00020 | 0.7488 | 2.37% |
+| Phase 4 | Stacking LR (Prob Space, All 9 Base) | Ensemble | 0.39321 | 0.39265 | **0.39268** | 0.11556 | −0.00053 | 0.7251 | 1.42% |
+| Phase 4 | Stacking LR (Logit Space, All 9 Base) | Ensemble | 0.39317 | 0.39265 | **0.39268** | 0.11556 | −0.00049 | 0.7346 | 1.42% |
+| Phase 4 | Stacking LR (Prob Space, Top-3 Diverse) | Ensemble | 0.39270 | 0.39267 | **0.39268** | 0.11556 | −0.00001 | 0.7488 | 1.90% |
+| Phase 4 | Stacking LR (Logit Space, Top-3 Diverse) | Ensemble | 0.39269 | 0.39267 | **0.39268** | 0.11556 | −0.00001 | 0.7536 | 2.37% |
+| *Diag* | *Logistic Reg (Weak Reg, C=1.0)* | *Overfit Diag* | *0.19745* | *2.19985* | *2.15745* | *0.32390* | *+1.96000* | *0.8815* | *2.84%* |
+| *Diag* | *Random Forest (Unpruned)* | *Overfit Diag* | *0.09848* | *0.42769* | *0.42653* | *0.12731* | *+0.32805* | *0.9052* | *3.32%* |
+| *Diag* | *LightGBM (Default)* | *Overfit Diag* | *0.00473* | *0.65559* | *0.64364* | *0.13027* | *+0.63891* | *0.8389* | *0.95%* |
+| *Diag* | *Sequence LSTM (Overfit Diag)* | *Overfit Diag* | *0.00483* | *1.11541* | *1.09117* | *0.18182* | *+1.08633* | *0.8436* | *2.37%* |
+| *Diag* | *Tabular MLP (Overfit Diag)* | *Overfit Diag* | *0.00034* | *1.65004* | *1.63454* | *0.18123* | *+1.63420* | *0.8104* | *1.90%* |
 
-**Kết luận kiểm định ý nghĩa thống kê (210 kỳ Test, Paired Bootstrap 5.000 lần + Wilcoxon / t-test + hiệu chỉnh Holm-Bonferroni, $\alpha = 0.05$):**
-- Trong toàn bộ **17 mô hình Tuned và Ensemble**, **0/17 mô hình** vượt mốc ngẫu nhiên đều một cách có ý nghĩa thống kê về `Log Loss` ($p_{\text{Wilcoxon, Holm}} \ge 0.8069$) hay về `Average Hits@6` ($p_{\text{t-test, Holm}} \ge 0.7987$).
-- Mọi giá trị `Test Avg Hits@6` (từ `0.7048` đến `0.8476`) đều nằm trọn trong dải dao động tự nhiên 95% của Monte Carlo (`[0.7000, 0.9048]`).
+**Kết luận kiểm định ý nghĩa thống kê (211 kỳ Test, Paired Bootstrap 5.000 lần + Wilcoxon / t-test + hiệu chỉnh Holm-Bonferroni, $\alpha = 0.05$):**
+- Trong toàn bộ **17 mô hình Tuned và Ensemble**, **0/17 mô hình** vượt mốc ngẫu nhiên đều một cách có ý nghĩa thống kê về `Log Loss` ($p_{\text{Wilcoxon, Holm}} \ge 0.5127$) hay về `Average Hits@6` ($p_{\text{t-test, Holm}} = 1.0000$).
+- Mọi giá trị `Test Avg Hits@6` (từ `0.7251` đến `0.8436`) đều nằm trọn trong dải dao động tự nhiên 95% của Monte Carlo (`[0.6967, 0.9052]`).
 - Kết quả khẳng định trung thực tính ngẫu nhiên đồng đều của Vietlott Mega 6/45, đồng thời chứng minh vai trò quyết định của điều chuẩn (regularization), tách tập theo thời gian chống rò rỉ dữ liệu và Stacking trên Validation trong việc khống chế quá khớp trên dữ liệu nhiễu trắng.

@@ -19,3 +19,8 @@ Thumbs.db
 
 # Defense slides (LaTeX / HUST Beamer Theme - local only)
 Slide/
+
+# Local documentation, raw/processed datasets, and planning PDF
+docs/
+data/
+Báo cáo định hướng & Kế hoạch thực hiện IT3150 (1).pdf

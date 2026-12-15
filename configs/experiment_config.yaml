@@ -8,7 +8,6 @@ project:
 
 data:
   primary_url: "https://raw.githubusercontent.com/vietvudanh/vietlott-data/main/data/power645.jsonl"
-  vietlott_official_url: "https://www.vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/645"
   raw_path: "data/raw/power645.jsonl"
   clean_csv_path: "data/processed/mega645_clean.csv"
   labels_npz_path: "data/processed/mega645_labels.npz"

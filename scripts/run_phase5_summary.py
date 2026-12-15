@@ -228,12 +228,16 @@ def write_master_markdown(
     master_df: pd.DataFrame,
     sig_df: pd.DataFrame,
     output_path: Path,
+    n_train_ml: int,
+    n_val: int,
+    n_test: int,
+    min_history: int = 100,
 ) -> None:
     """Xuất bảng tổng sắp master_benchmark.md sạch đẹp, dễ chèn trực tiếp vào báo cáo."""
     lines: list[str] = [
         "# Master Benchmark — Vietlott Mega 6/45 (Phases 1–5)",
         "",
-        "Đánh giá đồng bộ trên **949 kỳ Train (sau 100 kỳ khởi động) / 140 kỳ Validation / 210 kỳ Test**.",
+        f"Đánh giá đồng bộ trên **{n_train_ml} kỳ Train (sau {min_history} kỳ khởi động) / {n_val} kỳ Validation / {n_test} kỳ Test**.",
         f"Mốc lý thuyết đều (`p = 6/45`): `Log Loss = {THEORETICAL_UNIFORM_LOG_LOSS:.6f}`, "
         f"`Brier = {THEORETICAL_UNIFORM_BRIER:.6f}`, `Avg Hits@6 = {THEORETICAL_AVG_HITS_AT_6:.4f}`, "
         f"`Hit Rate >= 3 = {THEORETICAL_HIT_RATE_GE_3*100:.2f}%`.",
@@ -260,7 +264,7 @@ def write_master_markdown(
     lines.extend(
         [
             "",
-            "## 2. Kiểm định ý nghĩa thống kê trên 210 kỳ Test (đối chiếu mốc đều `p = 6/45`)",
+            f"## 2. Kiểm định ý nghĩa thống kê trên {n_test} kỳ Test (đối chiếu mốc đều `p = 6/45`)",
             "",
             "| Mô hình | Δ Log Loss (vs Uniform) | 95% Paired Boot CI | p (Wilcoxon, Holm) | Test Hits@6 | p (Hits@6 vs 0.80, Holm) | Vượt mốc đều? |",
             "|---|---:|---|---:|---:|---:|---|",
@@ -298,7 +302,13 @@ def _get_group_palette_color(model_group: str) -> str:
     return "#DB2777"
 
 
-def plot_01_master_logloss(master_df: pd.DataFrame, output_path: Path) -> None:
+def plot_01_master_logloss(
+    master_df: pd.DataFrame,
+    output_path: Path,
+    n_train_ml: int,
+    n_val: int,
+    n_test: int,
+) -> None:
     """Biểu đồ 01 (300 DPI): Train / Val / Test Log Loss của toàn bộ mô hình Tuned & Ensemble."""
     mask = (~master_df["is_diagnostic"]) & (~master_df["model_group"].isin(["Theory", "Monte Carlo"]))
     tuned_df = master_df[mask].reset_index(drop=True)
@@ -312,21 +322,21 @@ def plot_01_master_logloss(master_df: pd.DataFrame, output_path: Path) -> None:
         tuned_df["train_log_loss"],
         height=bar_height,
         color="#3B82F6",
-        label="Train Log Loss (949 draws)",
+        label=f"Train Log Loss ({n_train_ml} draws)",
     )
     axis.barh(
         y_positions,
         tuned_df["val_log_loss"],
         height=bar_height,
         color="#F59E0B",
-        label="Validation Log Loss (140 draws)",
+        label=f"Validation Log Loss ({n_val} draws)",
     )
     axis.barh(
         y_positions + bar_height,
         tuned_df["test_log_loss"],
         height=bar_height,
         color="#EF4444",
-        label="Test Log Loss (210 draws)",
+        label=f"Test Log Loss ({n_test} draws)",
     )
     axis.axvline(
         THEORETICAL_UNIFORM_LOG_LOSS,
@@ -368,6 +378,7 @@ def plot_02_master_hits_forest(
     master_df: pd.DataFrame,
     mc_band: dict[str, float],
     output_path: Path,
+    n_test: int,
 ) -> None:
     """Biểu đồ 02 (300 DPI): Forest plot Test Avg Hits@6 kèm 95% Bootstrap CI & dải Monte Carlo 95%."""
     mask = (~master_df["is_diagnostic"]) & (~master_df["model_group"].isin(["Theory", "Monte Carlo"]))
@@ -427,7 +438,7 @@ def plot_02_master_hits_forest(
     axis.set_xlim(0.58, 1.06)
     axis.set_xlabel("Test Average Hits@6 (with 95% Bootstrap Confidence Interval)", fontsize=10.5)
     axis.set_title(
-        "Out-of-Sample Top-6 Matching Forest Plot (210 Test Draws vs Hypergeometric Theory)",
+        f"Out-of-Sample Top-6 Matching Forest Plot ({n_test} Test Draws vs Hypergeometric Theory)",
         fontsize=12.5,
         fontweight="bold",
         pad=10,
@@ -531,6 +542,7 @@ def plot_03_overfitting_spectrum(master_df: pd.DataFrame, output_path: Path) -> 
 def plot_04_calibration_and_prob_distribution(
     loaded_artifacts: list[dict[str, Any]],
     output_path: Path,
+    n_test: int,
 ) -> None:
     """Biểu đồ 04 (300 DPI): Phân bố xác suất dự đoán trên Test & tổng xác suất trung bình 45 bóng."""
     figure, axes = plt.subplots(1, 2, figsize=(15, 6.4), dpi=300)
@@ -580,7 +592,7 @@ def plot_04_calibration_and_prob_distribution(
     )
     axis_left.set_yticklabels(box_labels, fontsize=8.5)
     axis_left.invert_yaxis()
-    axis_left.set_xlabel("Predicted Ball Probability on Test Set (210 × 45 entries)", fontsize=10)
+    axis_left.set_xlabel(f"Predicted Ball Probability on Test Set ({n_test} × 45 entries)", fontsize=10)
     axis_left.set_title("Test Probability Spread Around Uniform Prior 6/45", fontweight="bold")
     axis_left.grid(axis="x", alpha=0.3)
     axis_left.legend(fontsize=8.5, loc="lower right")
@@ -714,20 +726,45 @@ def main() -> None:
         json.dumps(sig_payload, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
+    n_train_ml = split.train_end - split.min_history
+    n_val = split.val_end - split.train_end
+    n_test = int(len(y_test))
+
     master_md_path = output_dir / "master_benchmark.md"
-    write_master_markdown(master_df, sig_df, master_md_path)
+    write_master_markdown(
+        master_df,
+        sig_df,
+        master_md_path,
+        n_train_ml=n_train_ml,
+        n_val=n_val,
+        n_test=n_test,
+        min_history=min_history,
+    )
 
     # 3. Xuất bộ 4 biểu đồ tổng kết 300 DPI
     print("\n[3/3] Generating 4 publication-grade summary figures (300 DPI)...")
-    plot_01_master_logloss(master_df, figures_dir / "01_master_logloss_comparison.png")
-    plot_02_master_hits_forest(master_df, mc_band, figures_dir / "02_master_hits_at_6_ci.png")
+    plot_01_master_logloss(
+        master_df,
+        figures_dir / "01_master_logloss_comparison.png",
+        n_train_ml=n_train_ml,
+        n_val=n_val,
+        n_test=n_test,
+    )
+    plot_02_master_hits_forest(
+        master_df,
+        mc_band,
+        figures_dir / "02_master_hits_at_6_ci.png",
+        n_test=n_test,
+    )
     plot_03_overfitting_spectrum(master_df, figures_dir / "03_overfitting_spectrum.png")
     plot_04_calibration_and_prob_distribution(
-        loaded_artifacts, figures_dir / "04_calibration_and_prob_distribution.png"
+        loaded_artifacts,
+        figures_dir / "04_calibration_and_prob_distribution.png",
+        n_test=n_test,
     )
 
     total_runtime_sec = round(time.perf_counter() - start_time, 2)
-    print("\n--- Statistical Significance Summary (210 Test Draws, Holm-Bonferroni alpha=0.05) ---")
+    print(f"\n--- Statistical Significance Summary ({n_test} Test Draws, Holm-Bonferroni alpha=0.05) ---")
     print(f"  Models tested vs Uniform (p=6/45):         {len(significance_records)}")
     print(f"  Significantly BETTER Log Loss than Uniform:{n_beats_ll}")
     print(f"  Significantly WORSE  Log Loss than Uniform:{n_worse_ll}")
