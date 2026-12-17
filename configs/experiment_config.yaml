@@ -98,6 +98,30 @@ phase4_ensemble:
   stacking_cv_splits: 5
   slsqp_restarts: 25
 
+phase4b_walkforward:
+  n_walkforward_draws: 100
+  vote_thresholds: [2, 3, 4, 5]
+  special_sets:
+    hot_window: 30
+    hot_top_n: 12
+    recent_window: 3
+    cold_window: 30
+    cold_top_n: 12
+    gan_top_n: 12
+    gan_threshold: 10
+  score_bonus: 0.5
+  split_validation_draws: 50
+  min_preds_for_selection: 100
+  bootstrap_samples: 5000
+  random_seed: 42
+  dl_walkforward:
+    seed: 42
+    val_tail_ratio: 0.10
+    batch_size: 64
+    max_epochs: 25
+    early_stopping_patience: 5
+    grad_clip_norm: 1.0
+
 phase5_stats:
   paired_bootstrap_samples: 5000
   significance_alpha: 0.05

@@ -3,7 +3,7 @@
 **Đề tài:** Xây dựng, kết hợp và đánh giá các mô hình xác suất và học máy trên dữ liệu xổ số Vietlott Mega 6/45  
 **Đơn vị:** Trường Công nghệ Thông tin và Truyền thông (SoICT) – Đại học Bách khoa Hà Nội  
 **Sinh viên thực hiện:** Phạm Văn Quyết (MSSV: 202416331) | **GVHD:** Vũ Đức Vượng  
-**Trạng thái:** Hoàn thiện toàn bộ **5 giai đoạn** (GĐ 1 → GĐ 2 → GĐ 3 → GĐ 3B Học sâu PyTorch CPU → GĐ 4 Ensemble → GĐ 5 Tổng hợp & Kiểm định thống kê) kèm 29/29 kiểm thử tự động `pytest` đạt 100%.
+**Trạng thái:** Hoàn thiện toàn bộ **5 giai đoạn + GĐ 4B mở rộng** (GĐ 1 → GĐ 2 → GĐ 3 → GĐ 3B Học sâu PyTorch CPU → GĐ 4A Ensemble Soft Voting & Stacking → GĐ 4B Walk-Forward 100 lượt, Votes & Tập số đặc biệt → GĐ 5 Tổng hợp & Kiểm định thống kê) kèm **35/35 kiểm thử tự động `pytest`** đạt 100%.
 
 ---
 
@@ -33,30 +33,34 @@ vietlott-645-ml-benchmark/
 │   │   ├── pipeline.py             # Khung đánh giá thống nhất & lưu prediction artifacts .npz
 │   │   └── statistics.py           # Paired Bootstrap (5.000 lần), Wilcoxon, t-test, Holm-Bonferroni
 │   ├── features/
-│   │   └── builder.py              # Trích xuất 228 đặc trưng nhân quả (1..t-1), không rò rỉ dữ liệu
+│   │   ├── builder.py              # Trích xuất 228 đặc trưng nhân quả (1..t-1), không rò rỉ dữ liệu
+│   │   └── number_sets.py          # Tính tập số đặc biệt nhân quả (Hot/Recent/Cold/Gan/Gan>=10)
 │   └── models/
 │       ├── base.py                 # Giao diện chung BaseLotteryModel
 │       ├── baseline.py             # Uniform Random Baseline + Monte Carlo 1.000 lượt
 │       ├── probabilistic.py        # Tần suất làm mượt Dirichlet & Xích Markov bậc 1 (45x45)
 │       ├── ml_models.py            # Logistic Regression (OvR), Random Forest (OvR), LightGBM (OvR)
 │       ├── dl_models.py            # PyTorch CPU: Sequence LSTM (W x 45) & Tabular MLP (228)
-│       └── ensemble.py             # Soft Voting (Equal & SLSQP trên Val) & Stacking (Prob/Logit trên Val)
+│       ├── ensemble.py             # GĐ 4A: Soft Voting (Equal & SLSQP trên Val) & Stacking (Prob/Logit)
+│       └── walkforward.py          # GĐ 4B: Walk-Forward 100 lượt (7 mô hình), Votes & kiểm chứng 50/50
 ├── scripts/
 │   ├── run_phase1_data.py          # Chạy GĐ 1: Thu thập dữ liệu GitHub, làm sạch, kiểm định
 │   ├── run_phase2_probabilistic.py # Chạy GĐ 2: Baseline & Mô hình Xác suất
 │   ├── run_phase3_ml.py            # Chạy GĐ 3: 228 đặc trưng & Học máy cổ điển (LR, RF, LightGBM)
 │   ├── run_phase3b_dl.py           # Chạy GĐ 3B: Học sâu PyTorch trên CPU (LSTM & MLP, 3 seeds)
-│   ├── run_phase4_ensemble.py      # Chạy GĐ 4: Soft Voting & Stacking trên tập Validation
-│   ├── run_phase5_summary.py       # Chạy GĐ 5: Bảng tổng sắp, kiểm định thống kê & 4 biểu đồ 300 DPI
-│   └── run_all.py                  # Chạy nối tiếp toàn bộ 5 giai đoạn trên CPU
+│   ├── run_phase4_ensemble.py      # Chạy GĐ 4A: Soft Voting & Stacking trên tập Validation
+│   ├── run_phase4b_walkforward.py  # Chạy GĐ 4B: Walk-Forward 100 lượt, Votes & Tập đặc biệt (--use-cache)
+│   ├── run_phase5_summary.py       # Chạy GĐ 5: Bảng tổng sắp, kiểm định thống kê & 5 biểu đồ 300 DPI
+│   └── run_all.py                  # Chạy trọn gói toàn bộ pipeline trên CPU (--skip-phase4b, --phase4b-use-cache)
 ├── results/
 │   ├── phase1/                     # data_audit.json & 4 biểu đồ EDA
 │   ├── phase2/                     # Kết quả Baseline & Xác suất + predictions/*.npz
 │   ├── phase3/                     # Kết quả ML cổ điển + predictions/*.npz
 │   ├── phase3b/                    # Kết quả PyTorch LSTM/MLP, learning curves + predictions/*.npz
-│   ├── phase4/                     # Kết quả Ensemble, trọng số, tương quan + predictions/*.npz
+│   ├── phase4/                     # GĐ 4A: Kết quả Soft Voting & Stacking + predictions/*.npz
+│   ├── phase4b/                    # GĐ 4B: 100 bản ghi Walk-Forward, cache .npz, Votes × Sets & 3 biểu đồ
 │   └── phase5/                     # master_benchmark.csv/.md, statistical_significance.csv/.json, figures/
-├── tests/                          # 29 unit tests (bao gồm chống rò rỉ dữ liệu & bất biến Ensemble/DL)
+├── tests/                          # 35 unit tests (chống rò rỉ dữ liệu, ML/DL/Ensemble/Walk-Forward/Thống kê)
 └── requirements.txt                # Danh sách thư viện cố định phiên bản (kèm PyTorch CPU)
 ```
 
@@ -77,12 +81,15 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe scripts/run_phase3_ml.py
 .\.venv\Scripts\python.exe scripts/run_phase3b_dl.py
 .\.venv\Scripts\python.exe scripts/run_phase4_ensemble.py
+.\.venv\Scripts\python.exe scripts/run_phase4b_walkforward.py           # Chạy mới 100 lượt Walk-Forward (~18.8 phút CPU)
+.\.venv\Scripts\python.exe scripts/run_phase4b_walkforward.py --use-cache  # Chạy lại phân tích & vẽ hình từ cache (<7s)
 .\.venv\Scripts\python.exe scripts/run_phase5_summary.py
 
-# Hoặc chạy trọn gói toàn bộ pipeline trên CPU (bỏ qua bước tải lại mạng ở GĐ 1):
-.\.venv\Scripts\python.exe scripts/run_all.py --skip-phase1
+# Hoặc chạy trọn gói toàn bộ pipeline trên CPU:
+.\.venv\Scripts\python.exe scripts/run_all.py --skip-phase1 --phase4b-use-cache
+# (Thêm --skip-phase4b nếu muốn bỏ qua GĐ 4B khi kiểm thử nhanh)
 
-# 3. Chạy toàn bộ 29 kiểm thử tự động (chống rò rỉ dữ liệu, ML/DL/Ensemble/Thống kê)
+# 3. Chạy toàn bộ 35 kiểm thử tự động (chống rò rỉ dữ liệu, ML/DL/Ensemble/Walk-Forward/Thống kê)
 .\.venv\Scripts\pytest.exe -v
 ```
 
@@ -127,3 +134,28 @@ py -3.12 -m venv .venv
 - Trong toàn bộ **17 mô hình Tuned và Ensemble**, **0/17 mô hình** vượt mốc ngẫu nhiên đều một cách có ý nghĩa thống kê về `Log Loss` ($p_{\text{Wilcoxon, Holm}} \ge 0.5127$) hay về `Average Hits@6` ($p_{\text{t-test, Holm}} = 1.0000$).
 - Mọi giá trị `Test Avg Hits@6` (từ `0.7251` đến `0.8436`) đều nằm trọn trong dải dao động tự nhiên 95% của Monte Carlo (`[0.6967, 0.9052]`).
 - Kết quả khẳng định trung thực tính ngẫu nhiên đồng đều của Vietlott Mega 6/45, đồng thời chứng minh vai trò quyết định của điều chuẩn (regularization), tách tập theo thời gian chống rò rỉ dữ liệu và Stacking trên Validation trong việc khống chế quá khớp trên dữ liệu nhiễu trắng.
+
+---
+
+## 4. Nhánh mở rộng Giai đoạn 4B: Kiểm thử cuốn chiếu 100 lượt (Walk-Forward), Votes & Tập số đặc biệt
+
+Bên cạnh **GĐ 4A (Soft Voting & Stacking trên tập Validation)**, repo tích hợp song song **GĐ 4B (`phase4b_walkforward`)**: lùi lại đúng **100 lượt quay gần nhất** (`#01502` ngày `2026-04-26` → `#01601` ngày `2026-12-13`), huấn luyện lại độc lập 7 mô hình đại diện (`Smoothed Frequency`, `Markov Chain 1st-Order`, `Logistic Regression`, `Random Forest`, `LightGBM`, `Sequence LSTM`, `Tabular MLP`) tại từng kỳ `t` chỉ bằng lịch sử `0..t-1`, lưu cache (`results/phase4b/walkforward_100_probs.npz`, `walkforward_100_records.csv`), sau đó kết hợp bằng **đếm phiếu bầu (`Votes`)** và **4 tập số đặc biệt nhân quả** (`Hot`, `Recent`, `Cold`, `Gan` / `Gan >= 10`).
+
+- **Thước đo chính:** `Tỷ lệ trúng = Tổng số bóng dự báo trúng / Tổng số bóng dự báo (%)` đối chiếu mốc lý thuyết ngẫu nhiên đều `6/45 = 13.33%`.
+- **Tổng số chiến lược đánh giá (Tầng 1, 2, 4):** 26 chiến lược → **0/26 chiến lược vượt mốc 13.33% có ý nghĩa thống kê** (Bootstrap 95% CI & hiệu chỉnh Holm-Bonferroni, $\alpha = 0.05$).
+
+| Hạng mục | Chiến lược đại diện | Trúng / Dự báo | Tỷ lệ trúng (%) | 95% Bootstrap CI | p (Binom) | p (Boot, Holm) |
+|---|---|---:|---:|:---:|---:|---:|
+| Mốc lý thuyết | **Ngẫu nhiên đều (`p = 6/45`)** | — | **13.33%** | — | — | — |
+| Đơn lẻ tốt nhất (100 lượt) | `Markov Chain 1st-Order` | 77 / 600 | 12.83% | [10.33%, 15.50%] | 0.7641 | 1.0000 |
+| Đơn lẻ hạng 2 (100 lượt) | `Sequence LSTM` | 76 / 600 | 12.67% | [10.17%, 15.17%] | 0.6743 | 1.0000 |
+| Trung bình 7 mô hình đơn lẻ | Mean of 7 Single Models | 494 / 4.200 | 11.76% | — | — | — |
+| Pure Votes cố định Top-6 | `Votes Top-6` | 68 / 600 | 11.33% | [8.83%, 13.83%] | 0.1669 | 1.0000 |
+| Pure Votes tốt nhất | `Votes >= 2` | 118 / 986 | 11.97% | [10.32%, 13.67%] | 0.2231 | 1.0000 |
+| Pure Votes ngưỡng chặt | `Votes >= 3` / `Votes >= 4` / `>= 5` | 75/671 · 46/445 · 25/230 | 11.18% / 10.34% / 10.87% | — | ≥ 0.0694 | ≥ 0.8782 |
+| Votes + Tập đặc biệt tốt nhất | `Score: Votes + 0.5*NOT Cold (Top-6)` | 70 / 600 | 11.67% | [9.33%, 14.17%] | 0.2537 | 1.0000 |
+| Votes + Tập đặc biệt kém nhất | `Votes >= 3 AND Hot` | 18 / 256 | 7.03% | [4.06%, 10.14%] | 0.0023 | 0.0052 |
+| Kiểm chứng độc lập 50 lượt sau | `Votes >= 2 AND Recent` (khóa ở 50 lượt đầu `12.39%`) | 18 / 186 | **9.68%** | [6.00%, 13.48%] | 0.1606 | — |
+| Kiểm chứng độc lập 50 lượt sau | `Markov Chain 1st-Order` (khóa ở 50 lượt đầu `13.67%`) | 36 / 300 | **12.00%** | [8.33%, 15.67%] | 0.5523 | — |
+
+- **Phát hiện quan trọng:** Tập `Gan >= 10` đứng riêng đạt `15.77%` (raw $p = 0.020$) nhưng **không còn ý nghĩa thống kê** sau hiệu chỉnh đa kiểm định Holm-Bonferroni ($p_{\text{Holm}} = 0.1188 > 0.05$). Ngược lại, lọc chồng `Votes >= 3 AND Hot` bị sụt xuống `7.03%` (cụ thể ô `Votes >= 4 × Hot` chỉ còn `4.89%`, 9/184) do 5/7 mô hình cùng hội tụ vào nhóm bóng tần suất cao gần đây và đồng loạt chịu hiệu ứng hồi quy về trung bình trên chuỗi ngẫu nhiên. Phép kiểm chứng tách đôi **50/50 chống Data Snooping** xác nhận không có chiến lược nào giữ được mức vượt `13.33%` khi mang sang 50 lượt độc lập phía sau.

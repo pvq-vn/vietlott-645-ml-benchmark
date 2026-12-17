@@ -1,4 +1,4 @@
-"""Kịch bản chạy Giai đoạn 5: Bảng tổng sắp 5 giai đoạn, kiểm định thống kê & 4 biểu đồ 300 DPI."""
+"""Kịch bản chạy Giai đoạn 5: Bảng tổng sắp 5 giai đoạn, kiểm định thống kê & 5 biểu đồ 300 DPI."""
 
 from __future__ import annotations
 
@@ -232,10 +232,12 @@ def write_master_markdown(
     n_val: int,
     n_test: int,
     min_history: int = 100,
+    phase4b_report: dict[str, Any] | None = None,
+    phase4b_voting_df: pd.DataFrame | None = None,
 ) -> None:
-    """Xuất bảng tổng sắp master_benchmark.md sạch đẹp, dễ chèn trực tiếp vào báo cáo."""
+    """Xuất bảng tổng sắp master_benchmark.md sạch đẹp (bao gồm Mục 3 cho Phase 4B nếu có)."""
     lines: list[str] = [
-        "# Master Benchmark — Vietlott Mega 6/45 (Phases 1–5)",
+        "# Master Benchmark — Vietlott Mega 6/45 (Phases 1–5 & Phase 4B)",
         "",
         f"Đánh giá đồng bộ trên **{n_train_ml} kỳ Train (sau {min_history} kỳ khởi động) / {n_val} kỳ Validation / {n_test} kỳ Test**.",
         f"Mốc lý thuyết đều (`p = 6/45`): `Log Loss = {THEORETICAL_UNIFORM_LOG_LOSS:.6f}`, "
@@ -282,6 +284,89 @@ def write_master_markdown(
             f"| {row['model_name']} | {row['ll_diff_vs_uniform']:+.6f} | {ci_text} | "
             f"{row['ll_p_wilcoxon_holm']:.4f} | {row['test_avg_hits6']:.4f} | "
             f"{row['hits6_p_ttest_holm']:.4f} | {beats} |"
+        )
+
+    # Mục 3: Bổ sung kết quả Kiểm thử cuốn chiếu 100 lượt (Phase 4B) và đối chiếu với Phase 4A
+    if phase4b_report is not None and phase4b_voting_df is not None:
+        wf_win = phase4b_report["walkforward_window"]
+        split50 = phase4b_report["split50_generalization"]
+        highlights = phase4b_report["highlights"]
+        uniform_pct = UNIFORM_PROB * 100.0
+
+        lines.extend(
+            [
+                "",
+                "## 3. Đối chuẩn kiểm thử cuốn chiếu 100 lượt (Phase 4B: Mô hình đơn lẻ vs. Votes vs. Votes + Tập số đặc biệt)",
+                "",
+                f"Cửa sổ đánh giá: **{wf_win['n_draws']} kỳ quay gần nhất** "
+                f"(`#{wf_win['first_draw_id']}` ngày `{wf_win['first_date']}` → "
+                f"`#{wf_win['last_draw_id']}` ngày `{wf_win['last_date']}`), huấn luyện lại hoàn toàn 7 mô hình đại diện "
+                f"tại từng kỳ `t` chỉ bằng lịch sử `0..t-1`. Thước đo chính: `Tỷ lệ trúng = Tổng số bóng trúng / Tổng số bóng dự báo` "
+                f"(mốc lý thuyết đều: `{uniform_pct:.2f}%`).",
+                "",
+                "### 3.1. Bảng kết quả toàn bộ chiến lược trên 100 lượt Walk-Forward",
+                "",
+                "| Nhóm | Chiến lược | Trúng / Dự báo | Tỷ lệ trúng (%) | 95% Bootstrap CI (%) | TB bóng/kỳ | HR >= 3 | p (Binom) | p (Boot, Holm) | Vượt mốc đều? |",
+                "|---|---|---:|---:|:---:|---:|---:|---:|---:|:---:|",
+            ]
+        )
+
+        for _, row in phase4b_voting_df.iterrows():
+            preds = int(row["total_predictions"])
+            hits = int(row["total_hits"])
+            if preds > 0:
+                prec_text = f"{row['hit_precision_pct']:.2f}%"
+                ci_text = f"[{row['precision_ci_low_pct']:.2f}%, {row['precision_ci_high_pct']:.2f}%]"
+            else:
+                prec_text = "—"
+                ci_text = "—"
+            beats_text = "Có" if bool(row["significantly_beats_uniform"]) else "Không"
+            lines.append(
+                f"| {row['group']} | {row['strategy_name']} | {hits}/{preds} | {prec_text} | "
+                f"{ci_text} | {row['avg_preds_per_draw']:.2f} | {row['hit_rate_ge_3_pct']:.2f}% | "
+                f"{row['p_value_binom']:.4f} | {row['p_value_bootstrap_holm']:.4f} | {beats_text} |"
+            )
+
+        lines.extend(
+            [
+                "",
+                "### 3.2. Kiểm chứng tách đôi 50/50 chống Data Snooping (50 lượt đầu chọn luật → 50 lượt sau chấm độc lập)",
+                "",
+                "| Hạng mục khóa cứng trên 50 lượt đầu | Chiến lược được chọn | 50 lượt đầu (%) | 50 lượt sau độc lập (%) | p (Binom, 50 lượt sau) |",
+                "|---|---|---:|---:|---:|",
+            ]
+        )
+        for key, label in (
+            ("locked_best_single_model", "Mô hình đơn lẻ tốt nhất"),
+            ("locked_votes_top6", "Combine cố định Votes Top-6"),
+            ("locked_best_pure_votes", "Pure Votes tốt nhất (>=100 bóng)"),
+            ("locked_best_votes_plus_sets", "Votes + Tập đặc biệt tốt nhất (>=100 bóng)"),
+        ):
+            entry = split50[key]
+            lines.append(
+                f"| {label} | {entry['strategy_name']} | "
+                f"{entry['first50_precision_pct']:.2f}% ({entry['first50_hits']}/{entry['first50_preds']}) | "
+                f"{entry['last50_precision_pct']:.2f}% ({entry['last50_hits']}/{entry['last50_preds']}) | "
+                f"{entry['last50_p_binom']:.4f} |"
+            )
+
+        best_single_100 = highlights["best_single_model_100"]
+        votes_top6_100 = highlights["votes_top6_100"]
+        locked_set = split50["locked_best_votes_plus_sets"]
+
+        lines.extend(
+            [
+                "",
+                "### 3.3. Đối chiếu hai hướng kết hợp mô hình: Phase 4A vs. Phase 4B",
+                "",
+                "| Tiêu chí so sánh | Phase 4A (Soft Voting & Stacking) | Phase 4B (Walk-Forward 100 lượt + Votes & Tập đặc biệt) |",
+                "|---|---|---|",
+                f"| Quy trình huấn luyện | Huấn luyện cố định 1 lần trên {n_train_ml} kỳ Train, học trọng số/meta trên {n_val} kỳ Val | Cuốn chiếu refit toàn bộ 7 mô hình tại từng kỳ (lùi 100 → 1) chỉ từ `0..t-1` |",
+                "| Cơ chế kết hợp | Tổ hợp xác suất liên tục (SLSQP Soft Voting & L2 Logistic Stacking) | Đếm phiếu bầu rời rạc (`Votes`) kết hợp lọc / phá đồng hạng / cộng điểm theo tập `Hot / Recent / Cold / Gan` |",
+                "| Thước đo trọng tâm | Log Loss, Brier Score (hiệu chuẩn xác suất) & Avg Hits@6 trên 211 kỳ Test | Tỷ lệ `Tổng số trúng / Tổng số dự báo (%)` đối chiếu mốc `13.33%` (kèm 95% Bootstrap CI & Holm-Bonferroni) |",
+                "| Chống quá khớp / Data Snooping | Tách kín tập Test + `TimeSeriesSplit(5)` nội bộ trên Val + phạt L2 mạnh | Tách đôi thời gian 50/50: khóa cứng luật thắng trên 50 lượt đầu, chấm độc lập 50 lượt sau |",
+                f"| Kết luận thực nghiệm chính | 0/17 mô hình vượt mốc đều; Stacking LR đạt `Test LL = 0.39268` (hậu hiệu chuẩn tối ưu) | {highlights['strategies_significantly_beating_uniform']}/{highlights['total_strategies_evaluated']} chiến lược vượt mốc `13.33%` có ý nghĩa thống kê; Best Single = `{best_single_100['hit_precision_pct']:.2f}%`, `Votes Top-6` = `{votes_top6_100['hit_precision_pct']:.2f}%`, luật Votes+Set khóa cứng đạt `{locked_set['last50_precision_pct']:.2f}%` ở 50 lượt sau |",
+            ]
         )
 
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -633,6 +718,161 @@ def plot_04_calibration_and_prob_distribution(
     plt.close(figure)
 
 
+def plot_05_phase4b_walkforward_summary(
+    phase4b_report: dict[str, Any],
+    phase4b_voting_df: pd.DataFrame,
+    output_path: Path,
+) -> None:
+    """Biểu đồ 05 (300 DPI): Tổng kết Phase 4B (Tỷ lệ trúng 100 lượt & Kiểm chứng tách đôi 50/50)."""
+    uniform_pct = UNIFORM_PROB * 100.0
+    split50 = phase4b_report["split50_generalization"]
+    n_draws = int(phase4b_report["walkforward_window"]["n_draws"])
+
+    # Chọn các đại diện tiêu biểu cho panel trái: 7 mô hình đơn lẻ + Votes Top-6 + Votes>=2/3 + top 4 Votes+Sets
+    tier1 = phase4b_voting_df[phase4b_voting_df["tier"] == "Tier 1: Single Model"]
+    tier2 = phase4b_voting_df[
+        phase4b_voting_df["strategy_name"].isin(["Votes Top-6", "Votes >= 2", "Votes >= 3", "Votes >= 4"])
+    ]
+    tier4 = (
+        phase4b_voting_df[
+            (phase4b_voting_df["tier"] == "Tier 4: Votes + Special Sets")
+            & (phase4b_voting_df["total_predictions"] >= 100)
+        ]
+        .sort_values("hit_precision_pct", ascending=False)
+        .head(5)
+    )
+    compact_df = pd.concat([tier1, tier2, tier4], ignore_index=True)
+
+    figure, axes = plt.subplots(1, 2, figsize=(15.2, 6.8), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    # Panel trái: Hit Precision + 95% CI trên 100 lượt
+    axis_left = axes[0]
+    y_pos = np.arange(len(compact_df))
+    axis_left.axvline(
+        uniform_pct,
+        linestyle="--",
+        linewidth=1.7,
+        color="#DC2626",
+        label=f"Uniform Theory ({uniform_pct:.2f}%)",
+    )
+
+    for idx, row in compact_df.iterrows():
+        group_name = str(row["group"])
+        if group_name == "Single Model":
+            color = "#0284C7"
+        elif group_name == "Pure Votes":
+            color = "#7C3AED"
+        else:
+            color = "#059669"
+
+        mean_pct = float(row["hit_precision_pct"])
+        err_lo = max(0.0, mean_pct - float(row["precision_ci_low_pct"]))
+        err_hi = max(0.0, float(row["precision_ci_high_pct"]) - mean_pct)
+        axis_left.errorbar(
+            mean_pct,
+            idx,
+            xerr=[[err_lo], [err_hi]],
+            fmt="o",
+            color=color,
+            ecolor=color,
+            elinewidth=1.8,
+            capsize=3.5,
+            markersize=6.0,
+        )
+        axis_left.text(
+            float(row["precision_ci_high_pct"]) + 0.35,
+            idx,
+            f"{mean_pct:.2f}%",
+            va="center",
+            fontsize=8.0,
+            color="#1F2937",
+        )
+
+    axis_left.axhline(len(tier1) - 0.5, color="#9CA3AF", linestyle=":", linewidth=1.0)
+    axis_left.axhline(len(tier1) + len(tier2) - 0.5, color="#9CA3AF", linestyle=":", linewidth=1.0)
+    axis_left.set_yticks(y_pos)
+    axis_left.set_yticklabels(compact_df["strategy_name"], fontsize=8.4)
+    axis_left.invert_yaxis()
+    axis_left.set_xlim(
+        max(0.0, float(compact_df["precision_ci_low_pct"].min()) - 1.5),
+        float(compact_df["precision_ci_high_pct"].max()) + 4.0,
+    )
+    axis_left.set_xlabel("Hit Precision = Total Hits / Total Predictions (%)", fontsize=9.8)
+    axis_left.set_title(f"{n_draws}-Draw Walk-Forward Hit Precision (95% Boot CI)", fontweight="bold")
+    axis_left.grid(axis="x", alpha=0.3)
+    axis_left.legend(fontsize=8.5, loc="lower right")
+
+    # Panel phải: Đối chiếu 4 hạng mục khóa cứng trên 50 lượt đầu vs 50 lượt sau
+    axis_right = axes[1]
+    locked_specs = [
+        ("Best Single\n(First 50)", split50["locked_best_single_model"]),
+        ("Votes Top-6\n(Fixed)", split50["locked_votes_top6"]),
+        ("Best Pure Votes\n(First 50)", split50["locked_best_pure_votes"]),
+        ("Best Votes+Set\n(First 50)", split50["locked_best_votes_plus_sets"]),
+    ]
+    x_pos = np.arange(len(locked_specs))
+    bar_w = 0.34
+    first_vals = [float(item[1]["first50_precision_pct"]) for item in locked_specs]
+    last_vals = [float(item[1]["last50_precision_pct"]) for item in locked_specs]
+    x_labels: list[str] = []
+    for title_label, spec_dict in locked_specs:
+        raw_name = str(spec_dict["strategy_name"])
+        short_name = raw_name.replace("Markov Chain 1st-Order", "Markov 1st-Order").replace(" AND ", " & ")
+        x_labels.append(f"{title_label}\n({short_name})")
+
+    bars_first = axis_right.bar(
+        x_pos - bar_w / 2,
+        first_vals,
+        width=bar_w,
+        color="#2563EB",
+        alpha=0.88,
+        label="First 50 Draws (Selection)",
+    )
+    bars_last = axis_right.bar(
+        x_pos + bar_w / 2,
+        last_vals,
+        width=bar_w,
+        color="#F59E0B",
+        alpha=0.90,
+        label="Last 50 Draws (Independent)",
+    )
+    axis_right.axhline(
+        uniform_pct,
+        linestyle="--",
+        linewidth=1.6,
+        color="#DC2626",
+        label=f"Uniform ({uniform_pct:.2f}%)",
+    )
+    for bar_group in (bars_first, bars_last):
+        for rect in bar_group:
+            height = rect.get_height()
+            axis_right.text(
+                rect.get_x() + rect.get_width() / 2.0,
+                height + 0.35,
+                f"{height:.1f}%",
+                ha="center",
+                va="bottom",
+                fontsize=8.2,
+            )
+
+    axis_right.set_xticks(x_pos)
+    axis_right.set_xticklabels(x_labels, fontsize=7.8)
+    axis_right.set_ylim(0.0, max(max(first_vals), max(last_vals), uniform_pct) + 4.5)
+    axis_right.set_ylabel("Hit Precision (%)", fontsize=9.8)
+    axis_right.set_title("50/50 Anti-Data-Snooping Generalization Check", fontweight="bold")
+    axis_right.grid(axis="y", alpha=0.3)
+    axis_right.legend(fontsize=8.2, loc="upper right")
+
+    plt.suptitle(
+        "Phase 4B Summary: 100-Draw Walk-Forward Voting & Special Number Sets",
+        fontsize=12.5,
+        fontweight="bold",
+    )
+    plt.tight_layout()
+    figure.savefig(output_path, bbox_inches="tight", dpi=300)
+    plt.close(figure)
+
+
 def main() -> None:
     """Thực thi trọn gói Giai đoạn 5: Tổng hợp benchmark, kiểm định thống kê & xuất 4 biểu đồ."""
     start_time = time.perf_counter()
@@ -722,6 +962,26 @@ def main() -> None:
         },
         "models": significance_records,
     }
+
+    # Nạp thêm kết quả Phase 4B (nếu đã chạy) để tích hợp vào báo cáo & bộ biểu đồ tổng kết GĐ 5
+    phase4b_report_path = resolve_path("results/phase4b/phase4b_report.json")
+    phase4b_voting_path = resolve_path("results/phase4b/phase4b_voting_summary.csv")
+    phase4b_report: dict[str, Any] | None = None
+    phase4b_voting_df: pd.DataFrame | None = None
+    if phase4b_report_path.exists() and phase4b_voting_path.exists():
+        phase4b_report = json.loads(phase4b_report_path.read_text(encoding="utf-8"))
+        phase4b_voting_df = pd.read_csv(phase4b_voting_path)
+        sig_payload["phase4b_walkforward_summary"] = {
+            "walkforward_window": phase4b_report["walkforward_window"],
+            "highlights": phase4b_report["highlights"],
+            "split50_locked": {
+                "best_single_model": phase4b_report["split50_generalization"]["locked_best_single_model"],
+                "votes_top6": phase4b_report["split50_generalization"]["locked_votes_top6"],
+                "best_pure_votes": phase4b_report["split50_generalization"]["locked_best_pure_votes"],
+                "best_votes_plus_sets": phase4b_report["split50_generalization"]["locked_best_votes_plus_sets"],
+            },
+        }
+
     sig_json_path.write_text(
         json.dumps(sig_payload, indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -739,10 +999,12 @@ def main() -> None:
         n_val=n_val,
         n_test=n_test,
         min_history=min_history,
+        phase4b_report=phase4b_report,
+        phase4b_voting_df=phase4b_voting_df,
     )
 
-    # 3. Xuất bộ 4 biểu đồ tổng kết 300 DPI
-    print("\n[3/3] Generating 4 publication-grade summary figures (300 DPI)...")
+    # 3. Xuất bộ biểu đồ tổng kết 300 DPI (4 hình cũ + hình 05 tổng kết Phase 4B)
+    print("\n[3/3] Generating publication-grade summary figures (300 DPI)...")
     plot_01_master_logloss(
         master_df,
         figures_dir / "01_master_logloss_comparison.png",
@@ -762,6 +1024,12 @@ def main() -> None:
         figures_dir / "04_calibration_and_prob_distribution.png",
         n_test=n_test,
     )
+    if phase4b_report is not None and phase4b_voting_df is not None:
+        plot_05_phase4b_walkforward_summary(
+            phase4b_report,
+            phase4b_voting_df,
+            figures_dir / "05_phase4b_walkforward_summary.png",
+        )
 
     total_runtime_sec = round(time.perf_counter() - start_time, 2)
     print(f"\n--- Statistical Significance Summary ({n_test} Test Draws, Holm-Bonferroni alpha=0.05) ---")
