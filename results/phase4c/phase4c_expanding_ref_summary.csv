@@ -1,0 +1,7 @@
+reg_mode,model_name,family,window,window_band,hits_top6,top6_precision_pct,avg_hits_at_6,hits_top12,top12_precision_pct,top12_recall_pct,log_loss
+expanding_moderate,XGBoost_Expanding,XGBoost,0,Expanding,76,12.666666666666668,0.76,170,14.166666666666666,28.333333333333332,0.3929037550203938
+expanding_moderate,LightGBM_Expanding,LightGBM,0,Expanding,80,13.333333333333334,0.8,170,14.166666666666666,28.333333333333332,0.39295478490227126
+expanding_moderate,CatBoost_Expanding,CatBoost,0,Expanding,85,14.166666666666666,0.85,167,13.916666666666666,27.833333333333332,0.39465197517501716
+expanding_strong,XGBoost_Expanding,XGBoost,0,Expanding,79,13.166666666666666,0.79,159,13.25,26.5,0.39272866058796035
+expanding_strong,LightGBM_Expanding,LightGBM,0,Expanding,79,13.166666666666666,0.79,151,12.583333333333332,25.166666666666664,0.3927594666075684
+expanding_strong,CatBoost_Expanding,CatBoost,0,Expanding,71,11.833333333333334,0.71,148,12.333333333333334,24.666666666666668,0.5312653921842224

@@ -34,7 +34,7 @@ def run_stage(
 
 
 def main() -> None:
-    """Chạy trọn bộ pipeline từ GĐ 1 đến GĐ 5 (kèm nhánh GĐ 4B Walk-Forward)."""
+    """Chạy trọn bộ pipeline từ GĐ 1 đến GĐ 5 (kèm nhánh GĐ 4B Walk-Forward & GĐ 4C Research)."""
     parser = argparse.ArgumentParser(
         description="Run the complete Vietlott Mega 6/45 ML Benchmark pipeline on CPU."
     )
@@ -52,6 +52,16 @@ def main() -> None:
         "--phase4b-use-cache",
         action="store_true",
         help="Pass --use-cache to Phase 4B to reuse cached 100-draw predictions.",
+    )
+    parser.add_argument(
+        "--skip-phase4c",
+        action="store_true",
+        help="Skip Phase 4C (105 GBDT x Sliding Windows -> Top-15 -> C(15,3) Voting) for faster runs.",
+    )
+    parser.add_argument(
+        "--phase4c-use-cache",
+        action="store_true",
+        help="Pass --use-cache to Phase 4C to reuse cached 105-model and Expanding predictions.",
     )
     args = parser.parse_args()
 
@@ -73,6 +83,15 @@ def main() -> None:
                 "Phase 4B (100-Draw Walk-Forward & Votes)",
                 "scripts/run_phase4b_walkforward.py",
                 phase4b_args,
+            )
+        )
+    if not args.skip_phase4c:
+        phase4c_args = ["--use-cache"] if args.phase4c_use_cache else []
+        stages.append(
+            (
+                "Phase 4C (105 GBDT Windows & C(15,3) Voting)",
+                "scripts/run_phase4c_research.py",
+                phase4c_args,
             )
         )
     stages.append(("Phase 5 (Master Benchmark & Statistics)", "scripts/run_phase5_summary.py", []))

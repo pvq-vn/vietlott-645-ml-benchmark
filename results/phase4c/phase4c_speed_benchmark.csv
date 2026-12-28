@@ -1,0 +1,16 @@
+config_label,interpretation,architecture,family,single_fit_predict_sec,est_35w_x_160d_parallel_sec,cpu_cores_detected,parallel_workers_assumed
+Interp-B (Sliding Train W=30) | 45-OvR,B,ovr45,XGBoost,7.9822,3192.9,16,14
+Interp-B (Sliding Train W=30) | 45-OvR,B,ovr45,LightGBM,1.2057,482.3,16,14
+Interp-B (Sliding Train W=30) | 45-OvR,B,ovr45,CatBoost,21.9661,8786.4,16,14
+Interp-B (Sliding Train W=30) | Pooled-Ball,B,pooled_ball,XGBoost,0.2595,103.8,16,14
+Interp-B (Sliding Train W=30) | Pooled-Ball,B,pooled_ball,LightGBM,0.0606,24.2,16,14
+Interp-B (Sliding Train W=30) | Pooled-Ball,B,pooled_ball,CatBoost,0.1233,49.3,16,14
+"Interp-A (Feature Lookback W=30, N=400) | 45-OvR",A,ovr45,XGBoost,10.3946,4157.9,16,14
+"Interp-A (Feature Lookback W=30, N=400) | 45-OvR",A,ovr45,LightGBM,2.3162,926.5,16,14
+"Interp-A (Feature Lookback W=30, N=400) | 45-OvR",A,ovr45,CatBoost,18.2342,7293.7,16,14
+"Interp-A (Feature Lookback W=30, N=400) | Pooled-Ball",A,pooled_ball,XGBoost,0.5317,212.7,16,14
+"Interp-A (Feature Lookback W=30, N=400) | Pooled-Ball",A,pooled_ball,LightGBM,0.3573,142.9,16,14
+"Interp-A (Feature Lookback W=30, N=400) | Pooled-Ball",A,pooled_ball,CatBoost,0.676,270.4,16,14
+"Interp-A (Feature Lookback W=30, N=200) | Pooled-Ball",A,pooled_ball,XGBoost,0.5337,213.5,16,14
+"Interp-A (Feature Lookback W=30, N=200) | Pooled-Ball",A,pooled_ball,LightGBM,0.3111,124.5,16,14
+"Interp-A (Feature Lookback W=30, N=200) | Pooled-Ball",A,pooled_ball,CatBoost,0.5637,225.5,16,14

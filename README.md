@@ -3,7 +3,7 @@
 **Đề tài:** Xây dựng, kết hợp và đánh giá các mô hình xác suất và học máy trên dữ liệu xổ số Vietlott Mega 6/45  
 **Đơn vị:** Trường Công nghệ Thông tin và Truyền thông (SoICT) – Đại học Bách khoa Hà Nội  
 **Sinh viên thực hiện:** Phạm Văn Quyết (MSSV: 202416331) | **GVHD:** Vũ Đức Vượng  
-**Trạng thái:** Hoàn thiện toàn bộ **5 giai đoạn + GĐ 4B mở rộng** (GĐ 1 → GĐ 2 → GĐ 3 → GĐ 3B Học sâu PyTorch CPU → GĐ 4A Ensemble Soft Voting & Stacking → GĐ 4B Walk-Forward 100 lượt, Votes & Tập số đặc biệt → GĐ 5 Tổng hợp & Kiểm định thống kê) kèm **35/35 kiểm thử tự động `pytest`** đạt 100%.
+**Trạng thái:** Hoàn thiện toàn bộ **5 giai đoạn + GĐ 4B & GĐ 4C mở rộng** (GĐ 1 → GĐ 2 → GĐ 3 → GĐ 3B Học sâu PyTorch CPU → GĐ 4A Ensemble Soft Voting & Stacking → GĐ 4B Walk-Forward 100 lượt, Votes & Tập số đặc biệt → GĐ 4C 105 mô hình GBDT × Cửa sổ trượt, Top-15, Tổ hợp $C_{15}^3$ & Giải mã Selection Bias → GĐ 5 Tổng hợp & Kiểm định thống kê) kèm **40/40 kiểm thử tự động `pytest`** đạt 100%.
 
 ---
 
@@ -18,8 +18,6 @@ vietlott-645-ml-benchmark/
 │   └── processed/
 │       ├── mega645_clean.csv       # 1.404 kỳ quay sạch (#00198 -> #01601)
 │       └── mega645_labels.npz      # Ma trận nhãn nhị phân T x 45
-├── docs/
-│   └── HUONG_DAN_DOC_CODE.md       # Hướng dẫn đọc hiểu mã nguồn cho sinh viên bảo vệ đồ án
 ├── notebooks/
 │   └── 01_eda_mega645.ipynb        # GĐ 1: Phân tích khám phá dữ liệu (EDA) & kiểm định chi-squared
 ├── src/
@@ -42,7 +40,9 @@ vietlott-645-ml-benchmark/
 │       ├── ml_models.py            # Logistic Regression (OvR), Random Forest (OvR), LightGBM (OvR)
 │       ├── dl_models.py            # PyTorch CPU: Sequence LSTM (W x 45) & Tabular MLP (228)
 │       ├── ensemble.py             # GĐ 4A: Soft Voting (Equal & SLSQP trên Val) & Stacking (Prob/Logit)
-│       └── walkforward.py          # GĐ 4B: Walk-Forward 100 lượt (7 mô hình), Votes & kiểm chứng 50/50
+│       ├── walkforward.py          # GĐ 4B: Walk-Forward 100 lượt (7 mô hình), Votes & kiểm chứng 50/50
+│       ├── phase4c_gbdt_pool.py    # GĐ 4C: Kho 105 GBDT (XGB/LGBM/CB x 35 cửa sổ) & 3 Expanding (pooled_ball)
+│       └── phase4c_voting_c15_3.py # GĐ 4C: Ma trận điểm quá khứ, Top-15, C(15,3)=455 Voting & 40 thế giới Nhiễu thuần
 ├── scripts/
 │   ├── run_phase1_data.py          # Chạy GĐ 1: Thu thập dữ liệu GitHub, làm sạch, kiểm định
 │   ├── run_phase2_probabilistic.py # Chạy GĐ 2: Baseline & Mô hình Xác suất
@@ -50,8 +50,10 @@ vietlott-645-ml-benchmark/
 │   ├── run_phase3b_dl.py           # Chạy GĐ 3B: Học sâu PyTorch trên CPU (LSTM & MLP, 3 seeds)
 │   ├── run_phase4_ensemble.py      # Chạy GĐ 4A: Soft Voting & Stacking trên tập Validation
 │   ├── run_phase4b_walkforward.py  # Chạy GĐ 4B: Walk-Forward 100 lượt, Votes & Tập đặc biệt (--use-cache)
-│   ├── run_phase5_summary.py       # Chạy GĐ 5: Bảng tổng sắp, kiểm định thống kê & 5 biểu đồ 300 DPI
-│   └── run_all.py                  # Chạy trọn gói toàn bộ pipeline trên CPU (--skip-phase4b, --phase4b-use-cache)
+│   ├── run_phase4c_pilot.py        # Chạy GĐ 4C (Bước 1): Benchmark tốc độ CPU & Pilot 1–20 vs 20–60
+│   ├── run_phase4c_research.py     # Chạy GĐ 4C (Bước 2–5): 105 GBDT, C(15,3), Selection Bias (--use-cache)
+│   ├── run_phase5_summary.py       # Chạy GĐ 5: Bảng tổng sắp, kiểm định thống kê & 6 biểu đồ 300 DPI
+│   └── run_all.py                  # Chạy trọn gói toàn bộ pipeline trên CPU (--skip-phase4b/4c, --phase4b/4c-use-cache)
 ├── results/
 │   ├── phase1/                     # data_audit.json & 4 biểu đồ EDA
 │   ├── phase2/                     # Kết quả Baseline & Xác suất + predictions/*.npz
@@ -59,9 +61,10 @@ vietlott-645-ml-benchmark/
 │   ├── phase3b/                    # Kết quả PyTorch LSTM/MLP, learning curves + predictions/*.npz
 │   ├── phase4/                     # GĐ 4A: Kết quả Soft Voting & Stacking + predictions/*.npz
 │   ├── phase4b/                    # GĐ 4B: 100 bản ghi Walk-Forward, cache .npz, Votes × Sets & 3 biểu đồ
+│   ├── phase4c/                    # GĐ 4C: Cache 105 GBDT .npz, CSV/JSON, research_report.md & 3 biểu đồ
 │   └── phase5/                     # master_benchmark.csv/.md, statistical_significance.csv/.json, figures/
-├── tests/                          # 35 unit tests (chống rò rỉ dữ liệu, ML/DL/Ensemble/Walk-Forward/Thống kê)
-└── requirements.txt                # Danh sách thư viện cố định phiên bản (kèm PyTorch CPU)
+├── tests/                          # 40 unit tests (chống rò rỉ dữ liệu, ML/DL/Ensemble/Walk-Forward/Phase 4C/Thống kê)
+└── requirements.txt                # Danh sách thư viện cố định phiên bản (PyTorch CPU, LightGBM, XGBoost, CatBoost)
 ```
 
 ---
@@ -83,13 +86,16 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe scripts/run_phase4_ensemble.py
 .\.venv\Scripts\python.exe scripts/run_phase4b_walkforward.py           # Chạy mới 100 lượt Walk-Forward (~18.8 phút CPU)
 .\.venv\Scripts\python.exe scripts/run_phase4b_walkforward.py --use-cache  # Chạy lại phân tích & vẽ hình từ cache (<7s)
+.\.venv\Scripts\python.exe scripts/run_phase4c_pilot.py                 # GĐ 4C Bước 1: Benchmark tốc độ & Pilot 1-20 vs 20-60
+.\.venv\Scripts\python.exe scripts/run_phase4c_research.py              # GĐ 4C Bước 2-5: 105 GBDT + C(15,3) + 40 thế giới Nhiễu (~36 phút CPU)
+.\.venv\Scripts\python.exe scripts/run_phase4c_research.py --use-cache  # Chạy lại phân tích & vẽ hình Phase 4C từ cache .npz
 .\.venv\Scripts\python.exe scripts/run_phase5_summary.py
 
 # Hoặc chạy trọn gói toàn bộ pipeline trên CPU:
-.\.venv\Scripts\python.exe scripts/run_all.py --skip-phase1 --phase4b-use-cache
-# (Thêm --skip-phase4b nếu muốn bỏ qua GĐ 4B khi kiểm thử nhanh)
+.\.venv\Scripts\python.exe scripts/run_all.py --skip-phase1 --phase4b-use-cache --phase4c-use-cache
+# (Thêm --skip-phase4b / --skip-phase4c nếu muốn bỏ qua khi kiểm thử nhanh)
 
-# 3. Chạy toàn bộ 35 kiểm thử tự động (chống rò rỉ dữ liệu, ML/DL/Ensemble/Walk-Forward/Thống kê)
+# 3. Chạy toàn bộ 40 kiểm thử tự động (chống rò rỉ dữ liệu, ML/DL/Ensemble/Walk-Forward/Phase 4C/Thống kê)
 .\.venv\Scripts\pytest.exe -v
 ```
 
@@ -159,3 +165,23 @@ Bên cạnh **GĐ 4A (Soft Voting & Stacking trên tập Validation)**, repo tí
 | Kiểm chứng độc lập 50 lượt sau | `Markov Chain 1st-Order` (khóa ở 50 lượt đầu `13.67%`) | 36 / 300 | **12.00%** | [8.33%, 15.67%] | 0.5523 | — |
 
 - **Phát hiện quan trọng:** Tập `Gan >= 10` đứng riêng đạt `15.77%` (raw $p = 0.020$) nhưng **không còn ý nghĩa thống kê** sau hiệu chỉnh đa kiểm định Holm-Bonferroni ($p_{\text{Holm}} = 0.1188 > 0.05$). Ngược lại, lọc chồng `Votes >= 3 AND Hot` bị sụt xuống `7.03%` (cụ thể ô `Votes >= 4 × Hot` chỉ còn `4.89%`, 9/184) do 5/7 mô hình cùng hội tụ vào nhóm bóng tần suất cao gần đây và đồng loạt chịu hiệu ứng hồi quy về trung bình trên chuỗi ngẫu nhiên. Phép kiểm chứng tách đôi **50/50 chống Data Snooping** xác nhận không có chiến lược nào giữ được mức vượt `13.33%` khi mang sang 50 lượt độc lập phía sau.
+
+---
+
+## 5. Nhánh nghiên cứu Giai đoạn 4C: 105 Mô hình GBDT × Cửa sổ trượt → Top-15 → Tổ hợp $C_{15}^3$ → Top-12 Voting
+
+Để kiểm chứng giả thuyết nâng cấp kết hợp theo hướng dùng **3 họ GBDT** (`XGBoost`, `LightGBM`, `CatBoost`) × **35 cửa sổ trượt** (`full_1_60`: 10 cửa sổ `[2, 20]` + 25 cửa sổ `[21, 60]`) → ma trận điểm quá khứ nhân quả (`< t`) chọn **Top-15** → quét toàn bộ **$C_{15}^3 = 455$ tổ hợp** bỏ phiếu 3 tầng (`3/3 → 2/3 → 1/3`) từ **Top-12** chốt **Top-6**, đồ án triển khai nhánh **GĐ 4C (`phase4c_gbdt_pool.py`, `phase4c_voting_c15_3.py`)** trên kiến trúc **`pooled_ball`** (14 đặc trưng tương đối cấp quả bóng, nhanh gấp 20–70 lần so với `45-OvR`, `N_train = 200`), chạy cuốn chiếu 60 kỳ warm-up (`#01442–#01501`) + 100 kỳ đánh giá chính (`#01502–#01601`, trùng khung GĐ 4B) cùng 3 mô hình đối chứng `Expanding`, kiểm chứng ngoại cửa sổ 200 kỳ độc lập (`#01242–#01441`) và mô phỏng đối chứng Selection Bias trên **40 thế giới Nhiễu thuần**.
+
+- **Kiểm chứng 3 lớp (30 chiến lược nhân quả):** **0/30 chiến lược vượt mốc `13.33%` sau hiệu chỉnh Holm-Bonferroni** (`p_binom_holm = 1.0000`, `p_boot_holm = 1.0000`); 0/30 vượt Entropy lý thuyết `0.392674`.
+
+| Hạng mục (GĐ 4C) | Cấu hình / Phân nhóm | Top-6 Prec (%) | Top-12 Recall (%) | Log Loss | Kiểm chứng bổ sung / Ghi chú |
+|---|---|---:|---:|---:|---|
+| Pilot 50 kỳ (`#01452–#01501`) | Cách hiểu A: `1–20` vs `20–60` | 13.24% vs 14.28% | 27.96% vs 29.61% | 0.39381 vs 0.39275 | Cách hiểu B quá khớp (`11.94% / 12.80%`, LL `0.406`) → loại B |
+| Chính 100 kỳ (`#01502–#01601`) | 105-Pool Mod: `1–20` vs `21–60` | 13.91% vs 14.21% | 27.57% vs 27.67% | 0.39403 vs 0.39416 | Chênh co còn `+0.30` pp; ở `strong` đảo chiều (`13.62%` > `13.52%`) |
+| Chính 100 kỳ (`#01502–#01601`) | Đối chứng `Expanding` (3-Family Mod) | 13.50% (81/600) | 28.67% | 0.39303 | `p_binom = 0.9044` (ngay sát mốc đều `13.33%`) |
+| Chính 100 kỳ (`#01502–#01601`) | `105-Pool [Mod, L=30] -> Top-1 Single` | 16.33% (98/600) | 29.00% | 0.39338 | `p_Holm = 1.0000`; cao hơn cả `Top-1 Triplet` (`15.33%`) & `All-455` (`15.00%`) |
+| Chính 100 kỳ (`#01502–#01601`) | `Cross-Family 5/5/5 -> Best 1X+1L+1C` | 16.17% (97/600) | 29.17% | 0.39285 | `p_Holm = 1.0000`; khóa 50 đầu `17.67%` → 50 sau giảm về `14.67%` (`p=0.497`) |
+| **Stress-test 200 kỳ độc lập** | `XGB / LGBM / CB_W30` (`#01242–#01441`) | **12.92%** (465/3.600) | 25.44% | — | `12.50%` / `12.92%` / `13.33%` — **không tồn tại tín hiệu ngoài cửa sổ** |
+| **Giải mã `16%–20%+` (Nhiễu thuần)** | `Max(455)` Nhiễu thuần (`T=100 / 50 / 30`) | **16.95% / 18.56% / 20.26%** *(Causal)* | — | — | In-Sample Top-15 đạt **`18.91% / 21.42% / 23.94%`** — **cao hơn dữ liệu thật ở mọi `T`** |
+
+Chi tiết đầy đủ xem tại [`results/phase4c/research_report.md`](results/phase4c/research_report.md) và bảng tổng hợp [`results/phase5/master_benchmark.md`](results/phase5/master_benchmark.md).

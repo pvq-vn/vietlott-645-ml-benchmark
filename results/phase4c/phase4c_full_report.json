@@ -1,0 +1,1173 @@
+{
+  "experiment_config": {
+    "interpretation": "A",
+    "windows_mode": "full_1_60",
+    "windows_35": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50,
+      52,
+      54,
+      55,
+      56,
+      58,
+      59,
+      60
+    ],
+    "n_warmup_draws": 60,
+    "n_eval_draws": 100,
+    "warmup_range": [
+      "01442",
+      "01501"
+    ],
+    "eval_range": [
+      "01502",
+      "01601"
+    ],
+    "uniform_top6_precision_pct": 13.333333333333334,
+    "uniform_top12_recall_pct": 26.666666666666668
+  },
+  "runtimes_sec": {
+    "moderate_105models_160draws": 544.1918961000629,
+    "strong_105models_160draws": 427.5115060999524,
+    "expanding_3models_moderate_100draws": 120.89997110003605,
+    "expanding_3models_strong_100draws": 87.48939719982445,
+    "total_script_sec": 2161.74
+  },
+  "eval100_band_comparison": [
+    {
+      "reg_mode": "moderate",
+      "window_band": "1-20",
+      "n_models": 30,
+      "mean_top6_prec_pct": 13.91111111111111,
+      "max_top6_prec_pct": 15.333333333333332,
+      "mean_top12_prec_pct": 13.78611111111111,
+      "mean_top12_recall_pct": 27.57222222222222,
+      "mean_log_loss": 0.39403250859086886
+    },
+    {
+      "reg_mode": "moderate",
+      "window_band": "21-60",
+      "n_models": 75,
+      "mean_top6_prec_pct": 14.213333333333333,
+      "max_top6_prec_pct": 17.166666666666668,
+      "mean_top12_prec_pct": 13.834444444444443,
+      "mean_top12_recall_pct": 27.668888888888887,
+      "mean_log_loss": 0.3941591794026624
+    },
+    {
+      "reg_mode": "strong",
+      "window_band": "1-20",
+      "n_models": 30,
+      "mean_top6_prec_pct": 13.616666666666667,
+      "max_top6_prec_pct": 15.333333333333332,
+      "mean_top12_prec_pct": 13.68888888888889,
+      "mean_top12_recall_pct": 27.37777777777778,
+      "mean_log_loss": 0.44160855667825155
+    },
+    {
+      "reg_mode": "strong",
+      "window_band": "21-60",
+      "n_models": 75,
+      "mean_top6_prec_pct": 13.522222222222222,
+      "max_top6_prec_pct": 16.166666666666664,
+      "mean_top12_prec_pct": 13.536666666666667,
+      "mean_top12_recall_pct": 27.073333333333334,
+      "mean_log_loss": 0.44167690705249535
+    }
+  ],
+  "expanding_ref_summary": [
+    {
+      "reg_mode": "expanding_moderate",
+      "model_name": "XGBoost_Expanding",
+      "family": "XGBoost",
+      "window": 0,
+      "window_band": "Expanding",
+      "hits_top6": 76,
+      "top6_precision_pct": 12.666666666666668,
+      "avg_hits_at_6": 0.76,
+      "hits_top12": 170,
+      "top12_precision_pct": 14.166666666666666,
+      "top12_recall_pct": 28.333333333333332,
+      "log_loss": 0.3929037550203938
+    },
+    {
+      "reg_mode": "expanding_moderate",
+      "model_name": "LightGBM_Expanding",
+      "family": "LightGBM",
+      "window": 0,
+      "window_band": "Expanding",
+      "hits_top6": 80,
+      "top6_precision_pct": 13.333333333333334,
+      "avg_hits_at_6": 0.8,
+      "hits_top12": 170,
+      "top12_precision_pct": 14.166666666666666,
+      "top12_recall_pct": 28.333333333333332,
+      "log_loss": 0.39295478490227126
+    },
+    {
+      "reg_mode": "expanding_moderate",
+      "model_name": "CatBoost_Expanding",
+      "family": "CatBoost",
+      "window": 0,
+      "window_band": "Expanding",
+      "hits_top6": 85,
+      "top6_precision_pct": 14.166666666666666,
+      "avg_hits_at_6": 0.85,
+      "hits_top12": 167,
+      "top12_precision_pct": 13.916666666666666,
+      "top12_recall_pct": 27.833333333333332,
+      "log_loss": 0.39465197517501716
+    },
+    {
+      "reg_mode": "expanding_strong",
+      "model_name": "XGBoost_Expanding",
+      "family": "XGBoost",
+      "window": 0,
+      "window_band": "Expanding",
+      "hits_top6": 79,
+      "top6_precision_pct": 13.166666666666666,
+      "avg_hits_at_6": 0.79,
+      "hits_top12": 159,
+      "top12_precision_pct": 13.25,
+      "top12_recall_pct": 26.5,
+      "log_loss": 0.39272866058796035
+    },
+    {
+      "reg_mode": "expanding_strong",
+      "model_name": "LightGBM_Expanding",
+      "family": "LightGBM",
+      "window": 0,
+      "window_band": "Expanding",
+      "hits_top6": 79,
+      "top6_precision_pct": 13.166666666666666,
+      "avg_hits_at_6": 0.79,
+      "hits_top12": 151,
+      "top12_precision_pct": 12.583333333333332,
+      "top12_recall_pct": 25.166666666666664,
+      "log_loss": 0.3927594666075684
+    },
+    {
+      "reg_mode": "expanding_strong",
+      "model_name": "CatBoost_Expanding",
+      "family": "CatBoost",
+      "window": 0,
+      "window_band": "Expanding",
+      "hits_top6": 71,
+      "top6_precision_pct": 11.833333333333334,
+      "avg_hits_at_6": 0.71,
+      "hits_top12": 148,
+      "top12_precision_pct": 12.333333333333334,
+      "top12_recall_pct": 24.666666666666668,
+      "log_loss": 0.5312653921842224
+    }
+  ],
+  "jaccard_diagnostics": {
+    "moderate_105": {
+      "mean_jaccard_all_pairs": 0.3233351864466519,
+      "mean_jaccard_same_family_neighbor_dW_le_2": 0.46884354391718297,
+      "mean_jaccard_same_family_far_dW_ge_20": 0.3305297564037021,
+      "mean_jaccard_cross_family": 0.30552503126413644
+    },
+    "strong_105": {
+      "mean_jaccard_all_pairs": 0.2992156245824182,
+      "mean_jaccard_same_family_neighbor_dW_le_2": 0.5634992767155655,
+      "mean_jaccard_same_family_far_dW_ge_20": 0.3751080541851673,
+      "mean_jaccard_cross_family": 0.2406417256999178
+    }
+  },
+  "top15_composition_log": {
+    "105-Pool [Mod, Top12, L=30, Pure]": {
+      "family_counts_100draws": {
+        "XGBoost": 553,
+        "LightGBM": 503,
+        "CatBoost": 444
+      },
+      "band_counts_100draws": {
+        "1-20": 306,
+        "21-60": 1194
+      },
+      "mean_top15_jaccard": 0.3373970317925725
+    },
+    "105-Pool [Mod, Top12, ExpDecay, Pure]": {
+      "family_counts_100draws": {
+        "XGBoost": 475,
+        "LightGBM": 506,
+        "CatBoost": 519
+      },
+      "band_counts_100draws": {
+        "1-20": 305,
+        "21-60": 1195
+      },
+      "mean_top15_jaccard": 0.33451164967105496
+    },
+    "105-Pool [Str, Top12, L=30, Pure]": {
+      "family_counts_100draws": {
+        "XGBoost": 565,
+        "LightGBM": 430,
+        "CatBoost": 505
+      },
+      "band_counts_100draws": {
+        "1-20": 463,
+        "21-60": 1037
+      },
+      "mean_top15_jaccard": 0.3594937439954706
+    },
+    "75-Pool 21-60 [Mod, Top12, L=30, Pure]": {
+      "family_counts_100draws": {
+        "XGBoost": 558,
+        "LightGBM": 521,
+        "CatBoost": 421
+      },
+      "band_counts_100draws": {
+        "1-20": 0,
+        "21-60": 1500
+      },
+      "mean_top15_jaccard": 0.34582407429530515
+    },
+    "75-Pool 21-60 [Str, Top12, L=30, Pure]": {
+      "family_counts_100draws": {
+        "XGBoost": 610,
+        "LightGBM": 453,
+        "CatBoost": 437
+      },
+      "band_counts_100draws": {
+        "1-20": 0,
+        "21-60": 1500
+      },
+      "mean_top15_jaccard": 0.3637673396262385
+    },
+    "105-Pool [Mod, Cross-Family 5/5/5]": {
+      "family_counts_100draws": {
+        "XGBoost": 500,
+        "LightGBM": 500,
+        "CatBoost": 500
+      },
+      "band_counts_100draws": {
+        "1-20": 349,
+        "21-60": 1151
+      },
+      "mean_top15_jaccard": 0.3263789893615814
+    },
+    "105-Pool [Mod, Diversity MMR]": {
+      "family_counts_100draws": {
+        "XGBoost": 512,
+        "LightGBM": 497,
+        "CatBoost": 491
+      },
+      "band_counts_100draws": {
+        "1-20": 305,
+        "21-60": 1195
+      },
+      "mean_top15_jaccard": 0.3347926451890242
+    },
+    "75-Pool 21-60 [Mod, Cross-Family 5/5/5]": {
+      "family_counts_100draws": {
+        "XGBoost": 500,
+        "LightGBM": 500,
+        "CatBoost": 500
+      },
+      "band_counts_100draws": {
+        "1-20": 0,
+        "21-60": 1500
+      },
+      "mean_top15_jaccard": 0.3389624198178451
+    },
+    "105-Pool [Str, NegLL + Cross-Family]": {
+      "family_counts_100draws": {
+        "XGBoost": 500,
+        "LightGBM": 500,
+        "CatBoost": 500
+      },
+      "band_counts_100draws": {
+        "1-20": 424,
+        "21-60": 1076
+      },
+      "mean_top15_jaccard": 0.32491895297595424
+    },
+    "105-Pool [Mod, Borda Rank]": {
+      "family_counts_100draws": {
+        "XGBoost": 553,
+        "LightGBM": 503,
+        "CatBoost": 444
+      },
+      "band_counts_100draws": {
+        "1-20": 306,
+        "21-60": 1194
+      },
+      "mean_top15_jaccard": 0.3373970317925725
+    },
+    "105-Pool [Mod, HistBallMatrix]": {
+      "family_counts_100draws": {
+        "XGBoost": 553,
+        "LightGBM": 503,
+        "CatBoost": 444
+      },
+      "band_counts_100draws": {
+        "1-20": 306,
+        "21-60": 1194
+      },
+      "mean_top15_jaccard": 0.3373970317925725
+    }
+  },
+  "individual_105_summary": {
+    "moderate": {
+      "mean_top6_precision_pct": 14.126984126984127,
+      "max_top6_precision_pct": 17.166666666666668,
+      "min_top6_precision_pct": 10.666666666666668,
+      "best_model_name": "LightGBM_W30",
+      "mean_top12_recall_pct": 27.64126984126984,
+      "mean_log_loss": 0.39412298774215
+    },
+    "strong": {
+      "mean_top6_precision_pct": 13.54920634920635,
+      "max_top6_precision_pct": 16.166666666666664,
+      "min_top6_precision_pct": 11.333333333333332,
+      "best_model_name": "LightGBM_W23",
+      "mean_top12_recall_pct": 27.160317460317458,
+      "mean_log_loss": 0.44165737837414
+    }
+  },
+  "causal_strategies_highlights": {
+    "n_strategies_tested": 30,
+    "n_significantly_beating_uniform": 0,
+    "best_causal_strategy": {
+      "strategy_name": "105-Pool [Mod, Top12, L=30, Pure] -> Top-1 Single",
+      "group": "Causal Core (105 Mod)",
+      "n_draws": 100,
+      "total_hits": 98,
+      "total_predictions": 600,
+      "hit_precision_pct": 16.333333333333332,
+      "delta_vs_uniform_pct": 3.0,
+      "ci_low_pct": 13.666666666666666,
+      "ci_high_pct": 19.166666666666668,
+      "avg_hits_at_6": 0.98,
+      "hit_rate_ge_3_pct": 5.0,
+      "top12_recall_pct": 28.999999999999996,
+      "log_loss": 0.3933778031492923,
+      "p_value_binom": 0.03532585926166743,
+      "p_value_bootstrap": 0.036392721455708855,
+      "p_value_binom_holm": 1.0,
+      "p_value_bootstrap_holm": 1.0,
+      "significantly_beats_uniform": false
+    },
+    "best_causal_logloss": {
+      "strategy_name": "75-Pool 21-60 [Mod, Cross-Family 5/5/5] -> Best 1X+1L+1C Triplet",
+      "group": "Improvement (Diversity/Cross-Family)",
+      "n_draws": 100,
+      "total_hits": 93,
+      "total_predictions": 600,
+      "hit_precision_pct": 15.5,
+      "delta_vs_uniform_pct": 2.166666666666667,
+      "ci_low_pct": 12.666666666666668,
+      "ci_high_pct": 18.5,
+      "avg_hits_at_6": 0.93,
+      "hit_rate_ge_3_pct": 7.000000000000001,
+      "top12_recall_pct": 28.166666666666668,
+      "log_loss": 0.39279585723059446,
+      "p_value_binom": 0.1185499431579605,
+      "p_value_bootstrap": 0.16776644671065788,
+      "p_value_binom_holm": 1.0,
+      "p_value_bootstrap_holm": 1.0,
+      "significantly_beats_uniform": false
+    }
+  },
+  "split50_causal_check": {
+    "locked_best_overall_first50": {
+      "strategy_name": "105-Pool [Mod, Cross-Family 5/5/5] -> Best 1X+1L+1C Triplet",
+      "group": "Improvement (Diversity/Cross-Family)",
+      "first50_hits": 53,
+      "first50_preds": 300,
+      "first50_precision_pct": 17.666666666666668,
+      "last50_hits": 44,
+      "last50_preds": 300,
+      "last50_precision_pct": 14.666666666666666,
+      "drop_pct_points": -3.0000000000000018,
+      "last50_p_binom": 0.4965912160805831
+    },
+    "locked_best_improvement_first50": {
+      "strategy_name": "105-Pool [Mod, Cross-Family 5/5/5] -> Best 1X+1L+1C Triplet",
+      "group": "Improvement (Diversity/Cross-Family)",
+      "first50_hits": 53,
+      "first50_preds": 300,
+      "first50_precision_pct": 17.666666666666668,
+      "last50_hits": 44,
+      "last50_preds": 300,
+      "last50_precision_pct": 14.666666666666666,
+      "drop_pct_points": -3.0000000000000018,
+      "last50_p_binom": 0.4965912160805831
+    },
+    "pearson_r_first50_vs_last50": 0.34311036083805396,
+    "all_strategies": [
+      {
+        "strategy_name": "Ref Expanding (Mod): XGBoost_Expanding",
+        "group": "Expanding Ref",
+        "first50_hits": 39,
+        "first50_preds": 300,
+        "first50_precision_pct": 13.0,
+        "last50_hits": 37,
+        "last50_preds": 300,
+        "last50_precision_pct": 12.333333333333334,
+        "drop_pct_points": -0.6666666666666661,
+        "last50_p_binom": 0.671318837942532
+      },
+      {
+        "strategy_name": "Ref Expanding (Mod): LightGBM_Expanding",
+        "group": "Expanding Ref",
+        "first50_hits": 44,
+        "first50_preds": 300,
+        "first50_precision_pct": 14.666666666666666,
+        "last50_hits": 36,
+        "last50_preds": 300,
+        "last50_precision_pct": 12.0,
+        "drop_pct_points": -2.666666666666666,
+        "last50_p_binom": 0.5523473399460208
+      },
+      {
+        "strategy_name": "Ref Expanding (Mod): CatBoost_Expanding",
+        "group": "Expanding Ref",
+        "first50_hits": 40,
+        "first50_preds": 300,
+        "first50_precision_pct": 13.333333333333334,
+        "last50_hits": 45,
+        "last50_preds": 300,
+        "last50_precision_pct": 15.0,
+        "drop_pct_points": 1.666666666666666,
+        "last50_p_binom": 0.3954477565939155
+      },
+      {
+        "strategy_name": "Ref Expanding (Mod): 3-Family Ensemble",
+        "group": "Expanding Ref",
+        "first50_hits": 43,
+        "first50_preds": 300,
+        "first50_precision_pct": 14.333333333333334,
+        "last50_hits": 38,
+        "last50_preds": 300,
+        "last50_precision_pct": 12.666666666666668,
+        "drop_pct_points": -1.666666666666666,
+        "last50_p_binom": 0.7990689214638995
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, L=30, Pure] -> Top-1 Triplet",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 48,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.0,
+        "last50_hits": 44,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.666666666666666,
+        "drop_pct_points": -1.333333333333334,
+        "last50_p_binom": 0.4965912160805831
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, L=30, Pure] -> Top-5 Triplets",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 48,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.0,
+        "last50_hits": 48,
+        "last50_preds": 300,
+        "last50_precision_pct": 16.0,
+        "drop_pct_points": 0.0,
+        "last50_p_binom": 0.1741978011735152
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, L=30, Pure] -> Top-20 Triplets",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 49,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.333333333333332,
+        "last50_hits": 43,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.333333333333334,
+        "drop_pct_points": -1.9999999999999982,
+        "last50_p_binom": 0.6101146104977271
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, L=30, Pure] -> All-455 Ensemble",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 48,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.0,
+        "last50_hits": 42,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.000000000000002,
+        "drop_pct_points": -1.9999999999999982,
+        "last50_p_binom": 0.7339000477068806
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, L=30, Pure] -> Top-1 Single",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 53,
+        "first50_preds": 300,
+        "first50_precision_pct": 17.666666666666668,
+        "last50_hits": 45,
+        "last50_preds": 300,
+        "last50_precision_pct": 15.0,
+        "drop_pct_points": -2.666666666666668,
+        "last50_p_binom": 0.3954477565939155
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, L=30, Pure] -> Top-15 Mean Probs",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 47,
+        "first50_preds": 300,
+        "first50_precision_pct": 15.666666666666668,
+        "last50_hits": 43,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.333333333333334,
+        "drop_pct_points": -1.333333333333334,
+        "last50_p_binom": 0.6101146104977271
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, ExpDecay, Pure] -> Top-1 Triplet",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 48,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.0,
+        "last50_hits": 49,
+        "last50_preds": 300,
+        "last50_precision_pct": 16.333333333333332,
+        "drop_pct_points": 0.33333333333333215,
+        "last50_p_binom": 0.12650511890150595
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Top12, ExpDecay, Pure] -> All-455 Ensemble",
+        "group": "Causal Core (105 Mod)",
+        "first50_hits": 49,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.333333333333332,
+        "last50_hits": 47,
+        "last50_preds": 300,
+        "last50_precision_pct": 15.666666666666668,
+        "drop_pct_points": -0.6666666666666643,
+        "last50_p_binom": 0.23430814185409204
+      },
+      {
+        "strategy_name": "105-Pool [Str, Top12, L=30, Pure] -> Top-1 Triplet",
+        "group": "Causal Core (105 Strong)",
+        "first50_hits": 39,
+        "first50_preds": 300,
+        "first50_precision_pct": 13.0,
+        "last50_hits": 45,
+        "last50_preds": 300,
+        "last50_precision_pct": 15.0,
+        "drop_pct_points": 2.0,
+        "last50_p_binom": 0.3954477565939155
+      },
+      {
+        "strategy_name": "105-Pool [Str, Top12, L=30, Pure] -> All-455 Ensemble",
+        "group": "Causal Core (105 Strong)",
+        "first50_hits": 38,
+        "first50_preds": 300,
+        "first50_precision_pct": 12.666666666666668,
+        "last50_hits": 41,
+        "last50_preds": 300,
+        "last50_precision_pct": 13.666666666666666,
+        "drop_pct_points": 0.9999999999999982,
+        "last50_p_binom": 0.8650328993236189
+      },
+      {
+        "strategy_name": "75-Pool 21-60 [Mod, Top12, L=30, Pure] -> Top-1 Triplet",
+        "group": "Sub-Pool 21-60 (75 Models)",
+        "first50_hits": 49,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.333333333333332,
+        "last50_hits": 45,
+        "last50_preds": 300,
+        "last50_precision_pct": 15.0,
+        "drop_pct_points": -1.3333333333333321,
+        "last50_p_binom": 0.3954477565939155
+      },
+      {
+        "strategy_name": "75-Pool 21-60 [Mod, Top12, L=30, Pure] -> All-455 Ensemble",
+        "group": "Sub-Pool 21-60 (75 Models)",
+        "first50_hits": 50,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.666666666666664,
+        "last50_hits": 45,
+        "last50_preds": 300,
+        "last50_precision_pct": 15.0,
+        "drop_pct_points": -1.6666666666666643,
+        "last50_p_binom": 0.3954477565939155
+      },
+      {
+        "strategy_name": "75-Pool 21-60 [Str, Top12, L=30, Pure] -> Top-1 Triplet",
+        "group": "Sub-Pool 21-60 (75 Models)",
+        "first50_hits": 40,
+        "first50_preds": 300,
+        "first50_precision_pct": 13.333333333333334,
+        "last50_hits": 43,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.333333333333334,
+        "drop_pct_points": 1.0,
+        "last50_p_binom": 0.6101146104977271
+      },
+      {
+        "strategy_name": "75-Pool 21-60 [Str, Top12, L=30, Pure] -> All-455 Ensemble",
+        "group": "Sub-Pool 21-60 (75 Models)",
+        "first50_hits": 39,
+        "first50_preds": 300,
+        "first50_precision_pct": 13.0,
+        "last50_hits": 42,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.000000000000002,
+        "drop_pct_points": 1.0000000000000018,
+        "last50_p_binom": 0.7339000477068806
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Cross-Family 5/5/5] -> Best 1X+1L+1C Triplet",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 53,
+        "first50_preds": 300,
+        "first50_precision_pct": 17.666666666666668,
+        "last50_hits": 44,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.666666666666666,
+        "drop_pct_points": -3.0000000000000018,
+        "last50_p_binom": 0.4965912160805831
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Cross-Family 5/5/5] -> All-455 Ensemble",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 45,
+        "first50_preds": 300,
+        "first50_precision_pct": 15.0,
+        "last50_hits": 42,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.000000000000002,
+        "drop_pct_points": -0.9999999999999982,
+        "last50_p_binom": 0.7339000477068806
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Diversity MMR] -> Best Diverse Triplet",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 43,
+        "first50_preds": 300,
+        "first50_precision_pct": 14.333333333333334,
+        "last50_hits": 41,
+        "last50_preds": 300,
+        "last50_precision_pct": 13.666666666666666,
+        "drop_pct_points": -0.6666666666666679,
+        "last50_p_binom": 0.8650328993236189
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Diversity MMR] -> All-455 Ensemble",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 49,
+        "first50_preds": 300,
+        "first50_precision_pct": 16.333333333333332,
+        "last50_hits": 44,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.666666666666666,
+        "drop_pct_points": -1.666666666666666,
+        "last50_p_binom": 0.4965912160805831
+      },
+      {
+        "strategy_name": "75-Pool 21-60 [Mod, Cross-Family 5/5/5] -> Best 1X+1L+1C Triplet",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 53,
+        "first50_preds": 300,
+        "first50_precision_pct": 17.666666666666668,
+        "last50_hits": 40,
+        "last50_preds": 300,
+        "last50_precision_pct": 13.333333333333334,
+        "drop_pct_points": -4.333333333333334,
+        "last50_p_binom": 1.0
+      },
+      {
+        "strategy_name": "75-Pool 21-60 [Mod, Cross-Family 5/5/5] -> All-455 Ensemble",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 46,
+        "first50_preds": 300,
+        "first50_precision_pct": 15.333333333333332,
+        "last50_hits": 43,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.333333333333334,
+        "drop_pct_points": -0.9999999999999982,
+        "last50_p_binom": 0.6101146104977271
+      },
+      {
+        "strategy_name": "105-Pool [Str, NegLL + Cross-Family] -> Top-1 Triplet",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 33,
+        "first50_preds": 300,
+        "first50_precision_pct": 11.0,
+        "last50_hits": 43,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.333333333333334,
+        "drop_pct_points": 3.333333333333334,
+        "last50_p_binom": 0.6101146104977271
+      },
+      {
+        "strategy_name": "105-Pool [Str, NegLL + Cross-Family] -> All-455 Ensemble",
+        "group": "Improvement (Diversity/Cross-Family)",
+        "first50_hits": 43,
+        "first50_preds": 300,
+        "first50_precision_pct": 14.333333333333334,
+        "last50_hits": 43,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.333333333333334,
+        "drop_pct_points": 0.0,
+        "last50_p_binom": 0.6101146104977271
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Borda Rank] -> Top-1 Triplet",
+        "group": "Tie-Break Variant",
+        "first50_hits": 46,
+        "first50_preds": 300,
+        "first50_precision_pct": 15.333333333333332,
+        "last50_hits": 44,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.666666666666666,
+        "drop_pct_points": -0.6666666666666661,
+        "last50_p_binom": 0.4965912160805831
+      },
+      {
+        "strategy_name": "105-Pool [Mod, Borda Rank] -> All-455 Ensemble",
+        "group": "Tie-Break Variant",
+        "first50_hits": 47,
+        "first50_preds": 300,
+        "first50_precision_pct": 15.666666666666668,
+        "last50_hits": 45,
+        "last50_preds": 300,
+        "last50_precision_pct": 15.0,
+        "drop_pct_points": -0.6666666666666679,
+        "last50_p_binom": 0.3954477565939155
+      },
+      {
+        "strategy_name": "105-Pool [Mod, HistBallMatrix] -> Top-1 Triplet",
+        "group": "Tie-Break Variant",
+        "first50_hits": 47,
+        "first50_preds": 300,
+        "first50_precision_pct": 15.666666666666668,
+        "last50_hits": 43,
+        "last50_preds": 300,
+        "last50_precision_pct": 14.333333333333334,
+        "drop_pct_points": -1.333333333333334,
+        "last50_p_binom": 0.6101146104977271
+      },
+      {
+        "strategy_name": "105-Pool [Mod, HistBallMatrix] -> All-455 Ensemble",
+        "group": "Tie-Break Variant",
+        "first50_hits": 42,
+        "first50_preds": 300,
+        "first50_precision_pct": 14.000000000000002,
+        "last50_hits": 38,
+        "last50_preds": 300,
+        "last50_precision_pct": 12.666666666666668,
+        "drop_pct_points": -1.333333333333334,
+        "last50_p_binom": 0.7990689214638995
+      }
+    ]
+  },
+  "distribution_455_real": {
+    "moderate_105_causal_top15": {
+      "top15_names": [
+        "LightGBM_W34",
+        "LightGBM_W58",
+        "XGBoost_W44",
+        "XGBoost_W56",
+        "XGBoost_W59",
+        "LightGBM_W38",
+        "CatBoost_W44",
+        "XGBoost_W42",
+        "XGBoost_W60",
+        "LightGBM_W06",
+        "LightGBM_W32",
+        "LightGBM_W54",
+        "CatBoost_W34",
+        "CatBoost_W36",
+        "XGBoost_W46"
+      ],
+      "slices": {
+        "last_100": {
+          "n_draws": 100,
+          "mean_pct": 14.238095238095239,
+          "median_pct": 14.333333333333334,
+          "std_pct": 0.7817136466519818,
+          "min_pct": 12.166666666666668,
+          "p90_pct": 15.166666666666668,
+          "p95_pct": 15.5,
+          "max_pct": 16.5,
+          "pct_triplets_above_13_33": 83.95604395604396,
+          "pct_triplets_above_16_00": 1.098901098901099,
+          "pct_triplets_above_17_00": 0.0,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 27.377777777777776,
+          "top15_max_top12_recall_pct": 30.5
+        },
+        "last_50": {
+          "n_draws": 50,
+          "mean_pct": 14.575824175824176,
+          "median_pct": 14.666666666666666,
+          "std_pct": 1.234842813862017,
+          "min_pct": 10.666666666666668,
+          "p90_pct": 16.0,
+          "p95_pct": 16.333333333333332,
+          "max_pct": 18.0,
+          "pct_triplets_above_13_33": 81.53846153846153,
+          "pct_triplets_above_16_00": 16.263736263736263,
+          "pct_triplets_above_17_00": 2.6373626373626373,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 28.044444444444444,
+          "top15_max_top12_recall_pct": 30.666666666666664
+        },
+        "last_30": {
+          "n_draws": 30,
+          "mean_pct": 14.753357753357752,
+          "median_pct": 14.444444444444443,
+          "std_pct": 1.6567308394628872,
+          "min_pct": 10.0,
+          "p90_pct": 16.666666666666664,
+          "p95_pct": 17.77777777777778,
+          "max_pct": 19.444444444444446,
+          "pct_triplets_above_13_33": 74.28571428571429,
+          "pct_triplets_above_16_00": 25.934065934065938,
+          "pct_triplets_above_17_00": 9.89010989010989,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 27.703703703703706,
+          "top15_max_top12_recall_pct": 32.77777777777778
+        }
+      },
+      "split50_triplet_check": {
+        "best_triplet_first50_idx": 357,
+        "best_triplet_models": [
+          "LightGBM_W38",
+          "LightGBM_W06",
+          "LightGBM_W54"
+        ],
+        "first50_max_pct": 17.0,
+        "last50_of_first50_winner_pct": 12.666666666666668,
+        "drop_pct_points": -4.333333333333332,
+        "pearson_r_first50_vs_last50": -0.09705240048686738
+      }
+    },
+    "moderate_75_band21_60_causal_top15": {
+      "top15_names": [
+        "LightGBM_W34",
+        "LightGBM_W58",
+        "XGBoost_W44",
+        "XGBoost_W56",
+        "XGBoost_W59",
+        "LightGBM_W38",
+        "CatBoost_W44",
+        "XGBoost_W42",
+        "XGBoost_W60",
+        "LightGBM_W32",
+        "LightGBM_W54",
+        "CatBoost_W34",
+        "CatBoost_W36",
+        "XGBoost_W46",
+        "LightGBM_W25"
+      ],
+      "slices": {
+        "last_100": {
+          "n_draws": 100,
+          "mean_pct": 14.220146520146521,
+          "median_pct": 14.333333333333334,
+          "std_pct": 0.8069127333485494,
+          "min_pct": 12.166666666666668,
+          "p90_pct": 15.166666666666668,
+          "p95_pct": 15.5,
+          "max_pct": 16.5,
+          "pct_triplets_above_13_33": 83.2967032967033,
+          "pct_triplets_above_16_00": 1.5384615384615385,
+          "pct_triplets_above_17_00": 0.0,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 27.3,
+          "top15_max_top12_recall_pct": 29.333333333333332
+        },
+        "last_50": {
+          "n_draws": 50,
+          "mean_pct": 14.423443223443224,
+          "median_pct": 14.333333333333334,
+          "std_pct": 1.2606323829801376,
+          "min_pct": 10.666666666666668,
+          "p90_pct": 16.0,
+          "p95_pct": 16.333333333333332,
+          "max_pct": 18.0,
+          "pct_triplets_above_13_33": 76.92307692307693,
+          "pct_triplets_above_16_00": 13.406593406593407,
+          "pct_triplets_above_17_00": 2.197802197802198,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 27.88888888888889,
+          "top15_max_top12_recall_pct": 30.666666666666664
+        },
+        "last_30": {
+          "n_draws": 30,
+          "mean_pct": 14.437118437118434,
+          "median_pct": 14.444444444444443,
+          "std_pct": 1.675378306501589,
+          "min_pct": 10.0,
+          "p90_pct": 16.666666666666664,
+          "p95_pct": 17.22222222222222,
+          "max_pct": 19.444444444444446,
+          "pct_triplets_above_13_33": 67.25274725274726,
+          "pct_triplets_above_16_00": 19.78021978021978,
+          "pct_triplets_above_17_00": 7.472527472527473,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 27.407407407407405,
+          "top15_max_top12_recall_pct": 31.666666666666664
+        }
+      },
+      "split50_triplet_check": {
+        "best_triplet_first50_idx": 251,
+        "best_triplet_models": [
+          "XGBoost_W56",
+          "LightGBM_W38",
+          "CatBoost_W36"
+        ],
+        "first50_max_pct": 16.666666666666664,
+        "last50_of_first50_winner_pct": 16.333333333333332,
+        "drop_pct_points": -0.33333333333333215,
+        "pearson_r_first50_vs_last50": -0.09497967843131168
+      }
+    },
+    "strong_105_causal_top15": {
+      "top15_names": [
+        "XGBoost_W34",
+        "CatBoost_W14",
+        "CatBoost_W25",
+        "LightGBM_W24",
+        "CatBoost_W12",
+        "CatBoost_W36",
+        "XGBoost_W42",
+        "LightGBM_W34",
+        "CatBoost_W44",
+        "CatBoost_W21",
+        "CatBoost_W22",
+        "CatBoost_W24",
+        "CatBoost_W28",
+        "CatBoost_W10",
+        "CatBoost_W38"
+      ],
+      "slices": {
+        "last_100": {
+          "n_draws": 100,
+          "mean_pct": 13.206227106227107,
+          "median_pct": 13.333333333333334,
+          "std_pct": 0.9545330713601271,
+          "min_pct": 10.5,
+          "p90_pct": 14.333333333333334,
+          "p95_pct": 14.666666666666666,
+          "max_pct": 15.5,
+          "pct_triplets_above_13_33": 45.934065934065934,
+          "pct_triplets_above_16_00": 0.0,
+          "pct_triplets_above_17_00": 0.0,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 27.177777777777774,
+          "top15_max_top12_recall_pct": 29.333333333333332
+        },
+        "last_50": {
+          "n_draws": 50,
+          "mean_pct": 14.106959706959708,
+          "median_pct": 14.333333333333334,
+          "std_pct": 1.2051123950998748,
+          "min_pct": 10.0,
+          "p90_pct": 15.53333333333334,
+          "p95_pct": 16.0,
+          "max_pct": 17.0,
+          "pct_triplets_above_13_33": 70.76923076923077,
+          "pct_triplets_above_16_00": 6.813186813186813,
+          "pct_triplets_above_17_00": 0.8791208791208791,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 28.37777777777778,
+          "top15_max_top12_recall_pct": 31.333333333333336
+        },
+        "last_30": {
+          "n_draws": 30,
+          "mean_pct": 12.28083028083028,
+          "median_pct": 12.222222222222221,
+          "std_pct": 1.8027354257968031,
+          "min_pct": 7.222222222222221,
+          "p90_pct": 14.444444444444443,
+          "p95_pct": 15.0,
+          "max_pct": 18.88888888888889,
+          "pct_triplets_above_13_33": 20.659340659340657,
+          "pct_triplets_above_16_00": 3.9560439560439558,
+          "pct_triplets_above_17_00": 0.6593406593406593,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 26.777777777777775,
+          "top15_max_top12_recall_pct": 30.0
+        }
+      },
+      "split50_triplet_check": {
+        "best_triplet_first50_idx": 65,
+        "best_triplet_models": [
+          "XGBoost_W34",
+          "LightGBM_W34",
+          "CatBoost_W22"
+        ],
+        "first50_max_pct": 16.666666666666664,
+        "last50_of_first50_winner_pct": 14.000000000000002,
+        "drop_pct_points": -2.6666666666666625,
+        "pearson_r_first50_vs_last50": 0.19096139313293367
+      }
+    },
+    "moderate_105_insample_top15_bias": {
+      "top15_names": [
+        "CatBoost_W23",
+        "CatBoost_W24",
+        "LightGBM_W06",
+        "LightGBM_W30",
+        "XGBoost_W24",
+        "XGBoost_W30",
+        "XGBoost_W21",
+        "XGBoost_W26",
+        "LightGBM_W26",
+        "XGBoost_W32",
+        "LightGBM_W20",
+        "LightGBM_W24",
+        "CatBoost_W10",
+        "CatBoost_W26",
+        "XGBoost_W23"
+      ],
+      "slices": {
+        "last_100": {
+          "n_draws": 100,
+          "mean_pct": 16.22820512820513,
+          "median_pct": 16.166666666666664,
+          "std_pct": 0.87027879379176,
+          "min_pct": 13.5,
+          "p90_pct": 17.333333333333336,
+          "p95_pct": 17.666666666666668,
+          "max_pct": 18.833333333333332,
+          "pct_triplets_above_13_33": 100.0,
+          "pct_triplets_above_16_00": 62.1978021978022,
+          "pct_triplets_above_17_00": 22.63736263736264,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 30.23333333333333,
+          "top15_max_top12_recall_pct": 31.833333333333336
+        },
+        "last_50": {
+          "n_draws": 50,
+          "mean_pct": 15.49084249084249,
+          "median_pct": 15.666666666666668,
+          "std_pct": 1.2679390749477624,
+          "min_pct": 12.0,
+          "p90_pct": 17.0,
+          "p95_pct": 17.333333333333336,
+          "max_pct": 19.0,
+          "pct_triplets_above_13_33": 94.06593406593406,
+          "pct_triplets_above_16_00": 40.21978021978022,
+          "pct_triplets_above_17_00": 15.384615384615385,
+          "pct_triplets_above_20_00": 0.0,
+          "top15_mean_top12_recall_pct": 29.622222222222224,
+          "top15_max_top12_recall_pct": 31.333333333333336
+        },
+        "last_30": {
+          "n_draws": 30,
+          "mean_pct": 15.354090354090355,
+          "median_pct": 15.555555555555555,
+          "std_pct": 1.6116614855399662,
+          "min_pct": 10.555555555555555,
+          "p90_pct": 17.22222222222222,
+          "p95_pct": 17.77777777777778,
+          "max_pct": 20.0,
+          "pct_triplets_above_13_33": 85.05494505494505,
+          "pct_triplets_above_16_00": 39.34065934065934,
+          "pct_triplets_above_17_00": 16.043956043956044,
+          "pct_triplets_above_20_00": 0.21978021978021978,
+          "top15_mean_top12_recall_pct": 29.85185185185185,
+          "top15_max_top12_recall_pct": 33.88888888888889
+        }
+      }
+    }
+  },
+  "selection_bias_null_control": {
+    "n_replications": 40,
+    "n_models": 105,
+    "uniform_baseline_pct": 13.333333333333334,
+    "horizons": {
+      "T_100": {
+        "n_draws": 100,
+        "causal_top1_mean_pct": 13.5125,
+        "causal_top1_std_pct": 1.2249645686485973,
+        "max_105_mean_pct": 16.741666666666664,
+        "max_105_p95_pct": 17.675,
+        "causal_top15_mean_455_pct": 13.217005494505495,
+        "causal_top15_p95_455_mean_pct": 15.252083333333331,
+        "causal_top15_max_455_mean_pct": 16.954166666666666,
+        "causal_top15_max_455_p95_pct": 17.833333333333336,
+        "causal_top15_prob_max_ge_16_pct": 97.5,
+        "causal_top15_prob_max_ge_17_pct": 55.00000000000001,
+        "causal_top15_prob_max_ge_20_pct": 0.0,
+        "insample_top15_mean_455_pct": 15.778809523809525,
+        "insample_top15_p95_455_mean_pct": 17.539583333333333,
+        "insample_top15_max_455_mean_pct": 18.908333333333335,
+        "insample_top15_max_455_p95_pct": 19.674999999999997,
+        "insample_top15_prob_max_ge_16_pct": 100.0,
+        "insample_top15_prob_max_ge_17_pct": 100.0,
+        "insample_top15_prob_max_ge_20_pct": 2.5
+      },
+      "T_50": {
+        "n_draws": 50,
+        "causal_top1_mean_pct": 13.55,
+        "causal_top1_std_pct": 1.6322275168206992,
+        "max_105_mean_pct": 18.158333333333335,
+        "max_105_p95_pct": 19.666666666666664,
+        "causal_top15_mean_455_pct": 13.271813186813187,
+        "causal_top15_p95_455_mean_pct": 16.179166666666667,
+        "causal_top15_max_455_mean_pct": 18.558333333333334,
+        "causal_top15_max_455_p95_pct": 20.349999999999998,
+        "causal_top15_prob_max_ge_16_pct": 100.0,
+        "causal_top15_prob_max_ge_17_pct": 100.0,
+        "causal_top15_prob_max_ge_20_pct": 12.5,
+        "insample_top15_mean_455_pct": 16.830970695970695,
+        "insample_top15_p95_455_mean_pct": 19.30333333333333,
+        "insample_top15_max_455_mean_pct": 21.416666666666664,
+        "insample_top15_max_455_p95_pct": 22.333333333333332,
+        "insample_top15_prob_max_ge_16_pct": 100.0,
+        "insample_top15_prob_max_ge_17_pct": 100.0,
+        "insample_top15_prob_max_ge_20_pct": 100.0
+      },
+      "T_30": {
+        "n_draws": 30,
+        "causal_top1_mean_pct": 13.75,
+        "causal_top1_std_pct": 2.028919009147238,
+        "max_105_mean_pct": 19.486111111111107,
+        "max_105_p95_pct": 20.611111111111107,
+        "causal_top15_mean_455_pct": 13.3243894993895,
+        "causal_top15_p95_455_mean_pct": 17.0875,
+        "causal_top15_max_455_mean_pct": 20.26388888888889,
+        "causal_top15_max_455_p95_pct": 22.249999999999996,
+        "causal_top15_prob_max_ge_16_pct": 100.0,
+        "causal_top15_prob_max_ge_17_pct": 100.0,
+        "causal_top15_prob_max_ge_20_pct": 65.0,
+        "insample_top15_mean_455_pct": 17.967185592185594,
+        "insample_top15_p95_455_mean_pct": 21.25416666666667,
+        "insample_top15_max_455_mean_pct": 23.944444444444446,
+        "insample_top15_max_455_p95_pct": 26.111111111111114,
+        "insample_top15_prob_max_ge_16_pct": 100.0,
+        "insample_top15_prob_max_ge_17_pct": 100.0,
+        "insample_top15_prob_max_ge_20_pct": 100.0
+      }
+    }
+  }
+}

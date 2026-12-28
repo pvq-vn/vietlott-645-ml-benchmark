@@ -1,8 +1,9 @@
-"""Kịch bản chạy Giai đoạn 5: Bảng tổng sắp 5 giai đoạn, kiểm định thống kê & 5 biểu đồ 300 DPI."""
+"""Kịch bản chạy Giai đoạn 5: Bảng tổng sắp 5 giai đoạn (+ GĐ 4B & 4C), kiểm định thống kê & 6 biểu đồ 300 DPI."""
 
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -234,10 +235,12 @@ def write_master_markdown(
     min_history: int = 100,
     phase4b_report: dict[str, Any] | None = None,
     phase4b_voting_df: pd.DataFrame | None = None,
+    phase4c_report: dict[str, Any] | None = None,
+    phase4c_pilot_summary: dict[str, Any] | None = None,
 ) -> None:
-    """Xuất bảng tổng sắp master_benchmark.md sạch đẹp (bao gồm Mục 3 cho Phase 4B nếu có)."""
+    """Xuất bảng tổng sắp master_benchmark.md sạch đẹp (gồm Mục 1–4 đầy đủ cả Phase 4B & 4C)."""
     lines: list[str] = [
-        "# Master Benchmark — Vietlott Mega 6/45 (Phases 1–5 & Phase 4B)",
+        "# Master Benchmark — Vietlott Mega 6/45 (Phases 1–5, 4B & 4C)",
         "",
         f"Đánh giá đồng bộ trên **{n_train_ml} kỳ Train (sau {min_history} kỳ khởi động) / {n_val} kỳ Validation / {n_test} kỳ Test**.",
         f"Mốc lý thuyết đều (`p = 6/45`): `Log Loss = {THEORETICAL_UNIFORM_LOG_LOSS:.6f}`, "
@@ -366,6 +369,112 @@ def write_master_markdown(
                 "| Thước đo trọng tâm | Log Loss, Brier Score (hiệu chuẩn xác suất) & Avg Hits@6 trên 211 kỳ Test | Tỷ lệ `Tổng số trúng / Tổng số dự báo (%)` đối chiếu mốc `13.33%` (kèm 95% Bootstrap CI & Holm-Bonferroni) |",
                 "| Chống quá khớp / Data Snooping | Tách kín tập Test + `TimeSeriesSplit(5)` nội bộ trên Val + phạt L2 mạnh | Tách đôi thời gian 50/50: khóa cứng luật thắng trên 50 lượt đầu, chấm độc lập 50 lượt sau |",
                 f"| Kết luận thực nghiệm chính | 0/17 mô hình vượt mốc đều; Stacking LR đạt `Test LL = 0.39268` (hậu hiệu chuẩn tối ưu) | {highlights['strategies_significantly_beating_uniform']}/{highlights['total_strategies_evaluated']} chiến lược vượt mốc `13.33%` có ý nghĩa thống kê; Best Single = `{best_single_100['hit_precision_pct']:.2f}%`, `Votes Top-6` = `{votes_top6_100['hit_precision_pct']:.2f}%`, luật Votes+Set khóa cứng đạt `{locked_set['last50_precision_pct']:.2f}%` ở 50 lượt sau |",
+            ]
+        )
+
+    # Mục 4: Bổ sung kết quả Phase 4C (105 GBDT x cửa sổ trượt -> Top-15 -> C(15,3) Voting & giải mã Selection Bias)
+    if phase4c_report is not None:
+        exp_cfg = phase4c_report["experiment_config"]
+        band_rows = phase4c_report["eval100_band_comparison"]
+        mod_1_20 = next(r for r in band_rows if r["reg_mode"] == "moderate" and r["window_band"] == "1-20")
+        mod_21_60 = next(r for r in band_rows if r["reg_mode"] == "moderate" and r["window_band"] == "21-60")
+        str_1_20 = next(r for r in band_rows if r["reg_mode"] == "strong" and r["window_band"] == "1-20")
+        str_21_60 = next(r for r in band_rows if r["reg_mode"] == "strong" and r["window_band"] == "21-60")
+
+        causal_hl = phase4c_report["causal_strategies_highlights"]
+        best_causal = causal_hl["best_causal_strategy"]
+        best_ll_4c = causal_hl["best_causal_logloss"]
+        split50_4c = phase4c_report["split50_causal_check"]
+        locked_4c = split50_4c["locked_best_overall_first50"]
+        null_ctrl = phase4c_report["selection_bias_null_control"]
+        real_causal_455 = phase4c_report["distribution_455_real"]["moderate_105_causal_top15"]
+        real_insample_455 = phase4c_report["distribution_455_real"]["moderate_105_insample_top15_bias"]
+        jac_mod = phase4c_report["jaccard_diagnostics"]["moderate_105"]
+        jac_str = phase4c_report["jaccard_diagnostics"]["strong_105"]
+
+        pilot_a_1_20 = pilot_a_20_60 = pilot_b_1_20 = pilot_b_20_60 = pilot_exp = None
+        if phase4c_pilot_summary is not None:
+            for item in phase4c_pilot_summary["band_summary"]:
+                if item["interpretation"] == "A" and item["window_band"] == "1-20":
+                    pilot_a_1_20 = item
+                elif item["interpretation"] == "A" and item["window_band"] == "20-60":
+                    pilot_a_20_60 = item
+                elif item["interpretation"] == "B" and item["window_band"] == "1-20":
+                    pilot_b_1_20 = item
+                elif item["interpretation"] == "B" and item["window_band"] == "20-60":
+                    pilot_b_20_60 = item
+                elif item["interpretation"] == "Expanding":
+                    pilot_exp = item
+
+        lines.extend(
+            [
+                "",
+                "## 4. Nghiên cứu mở rộng Phase 4C: 105 Mô hình GBDT × Cửa sổ trượt → Top-15 → Tổ hợp C(15,3) → Top-12 Voting",
+                "",
+                f"Kho mô hình: **105 mô hình GBDT** (`XGBoost`, `LightGBM`, `CatBoost` × 35 cửa sổ trượt `full_1_60`: 10 cửa sổ `[2, 20]` + 25 cửa sổ `[21, 60]`) "
+                f"kèm 3 mô hình đối chứng `Expanding`, kiến trúc `pooled_ball` (14 đặc trưng nhân quả/bóng, `N_train = 200`), "
+                f"chạy cuốn chiếu trên 60 kỳ warm-up (`#{exp_cfg['warmup_range'][0]}`–`#{exp_cfg['warmup_range'][1]}`) và "
+                f"**{exp_cfg['n_eval_draws']} kỳ đánh giá chính** (`#{exp_cfg['eval_range'][0]}`–`#{exp_cfg['eval_range'][1]}`, trùng khung Phase 4B).",
+                "",
+                "### 4.1. Tổng hợp Pilot (1–20 vs. 20–60), 100 kỳ chính & Kiểm chứng ngoại cửa sổ 200 kỳ độc lập",
+                "",
+                "| Giai đoạn khảo sát | Phân nhóm | Mean Top-6 Prec (%) | Max Top-6 Prec (%) | Mean Top-12 Recall (%) | Mean Log Loss | Kết luận ngắn |",
+                "|---|---|---:|---:|---:|---:|---|",
+            ]
+        )
+        if pilot_a_1_20 and pilot_a_20_60 and pilot_b_1_20 and pilot_b_20_60 and pilot_exp:
+            lines.extend(
+                [
+                    f"| Pilot 50 kỳ (`#01452–#01501`) | Cách hiểu A (Lookback `1–20`) | {pilot_a_1_20['mean_top6_prec_pct']:.2f}% | {pilot_a_1_20['max_top6_prec_pct']:.2f}% | {pilot_a_1_20['mean_top12_recall_pct']:.2f}% | {pilot_a_1_20['mean_log_loss']:.5f} | Sát mốc đều 13.33% |",
+                    f"| Pilot 50 kỳ (`#01452–#01501`) | Cách hiểu A (Lookback `20–60`) | {pilot_a_20_60['mean_top6_prec_pct']:.2f}% | {pilot_a_20_60['max_top6_prec_pct']:.2f}% | {pilot_a_20_60['mean_top12_recall_pct']:.2f}% | {pilot_a_20_60['mean_log_loss']:.5f} | Hơn `1–20` (+1.04 pp) ở Pilot |",
+                    f"| Pilot 50 kỳ (`#01452–#01501`) | Cách hiểu B (Sliding Train `1–20` / `20–60`) | {pilot_b_1_20['mean_top6_prec_pct']:.2f}% / {pilot_b_20_60['mean_top6_prec_pct']:.2f}% | {pilot_b_20_60['max_top6_prec_pct']:.2f}% | {pilot_b_20_60['mean_top12_recall_pct']:.2f}% | {pilot_b_1_20['mean_log_loss']:.5f} / {pilot_b_20_60['mean_log_loss']:.5f} | Quá khớp mạnh → loại B |",
+                    f"| Pilot 50 kỳ (`#01452–#01501`) | Đối chứng `Expanding` (3 họ) | {pilot_exp['mean_top6_prec_pct']:.2f}% | {pilot_exp['max_top6_prec_pct']:.2f}% | {pilot_exp['mean_top12_recall_pct']:.2f}% | {pilot_exp['mean_log_loss']:.5f} | Cao hơn TB `20–60` ở Pilot |",
+                ]
+            )
+        lines.extend(
+            [
+                f"| Chính 100 kỳ (`#01502–#01601`) | 105-Pool Mod: `1–20` (30) vs `21–60` (75) | {mod_1_20['mean_top6_prec_pct']:.2f}% vs {mod_21_60['mean_top6_prec_pct']:.2f}% | {mod_21_60['max_top6_prec_pct']:.2f}% | {mod_21_60['mean_top12_recall_pct']:.2f}% | {mod_21_60['mean_log_loss']:.5f} | Khoảng cách co còn +0.30 pp |",
+                f"| Chính 100 kỳ (`#01502–#01601`) | 105-Pool Strong: `1–20` (30) vs `21–60` (75) | {str_1_20['mean_top6_prec_pct']:.2f}% vs {str_21_60['mean_top6_prec_pct']:.2f}% | {str_21_60['max_top6_prec_pct']:.2f}% | {str_21_60['mean_top12_recall_pct']:.2f}% | {str_21_60['mean_log_loss']:.5f} | Đảo chiều (`1–20` > `21–60`) |",
+                "| Stress-test 200 kỳ (`#01242–#01441`) | `XGB/LGBM/CB_W30` (Mod, 3.600 dự báo) | **12.92%** (12.50% / 12.92% / 13.33%) | 13.33% | 25.44% | — | **Không có tín hiệu ngoài cửa sổ** |",
+                "",
+                "### 4.2. Kết luận kiểm chứng 3 lớp & Giải mã Selection Bias (40 thế giới Nhiễu thuần)",
+                "",
+                f"- **Kiểm chứng 30 chiến lược nhân quả trên 100 kỳ chính:** **{causal_hl['n_significantly_beating_uniform']}/{causal_hl['n_strategies_tested']} chiến lược vượt mốc `13.33%` sau hiệu chỉnh Holm-Bonferroni** (`p_binom_holm = 1.0000`, `p_boot_holm = 1.0000`). Chiến lược có điểm ước lượng cao nhất là `{best_causal['strategy_name']}` (`{best_causal['hit_precision_pct']:.2f}%`, `Log Loss = {best_causal['log_loss']:.5f}`, `p_Holm = 1.0000`); Log Loss tốt nhất thuộc `{best_ll_4c['strategy_name']}` (`{best_ll_4c['log_loss']:.5f}` > Entropy `0.39267`).",
+                f"- **Độ trùng lặp cửa sổ liền kề & tách đôi 50/50:** Cặp cửa sổ sát nhau cùng họ (`|ΔW| <= 2`) có Jaccard Top-12 đạt `{jac_mod['mean_jaccard_same_family_neighbor_dW_le_2']:.3f}` (`moderate`) và `{jac_str['mean_jaccard_same_family_neighbor_dW_le_2']:.3f}` (`strong`), cao hơn rõ rệt so với ghép khác họ (`{jac_mod['mean_jaccard_cross_family']:.3f}` / `{jac_str['mean_jaccard_cross_family']:.3f}`). Chiến lược khóa cứng trên 50 kỳ đầu (`{locked_4c['strategy_name']}`, `{locked_4c['first50_precision_pct']:.2f}%`) giảm `{locked_4c['drop_pct_points']:+.2f}` pp xuống `{locked_4c['last50_precision_pct']:.2f}%` (`p = {locked_4c['last50_p_binom']:.4f}`) trên 50 kỳ sau độc lập; 455 bộ ba cố định từ Warm-up Top-15 có tương quan 50 đầu vs 50 sau chỉ là **`r = {real_causal_455['split50_triplet_check']['pearson_r_first50_vs_last50']:+.3f}`**.",
+                "",
+                "| Chân trời (`T`) | Mega 6/45 thật `Max(455)` (Causal Top-15) | Nhiễu thuần `Mean Max(455)` (Causal Top-15) | Mega 6/45 thật `Max(455)` (In-Sample Top-15) | Nhiễu thuần `Mean Max(455)` (In-Sample Top-15) | Nhiễu thuần `P(Max >= 16% / >= 20%)` (In-Sample) |",
+                "|---|---:|---:|---:|---:|---:|",
+            ]
+        )
+
+        for slice_key, horizon_key, label_t in (
+            ("last_100", "T_100", "`T = 100` kỳ (600 dự báo)"),
+            ("last_50", "T_50", "`T = 50` kỳ (300 dự báo)"),
+            ("last_30", "T_30", "`T = 30` kỳ (180 dự báo)"),
+        ):
+            r_c = real_causal_455["slices"][slice_key]
+            r_i = real_insample_455["slices"][slice_key]
+            n_h = null_ctrl["horizons"][horizon_key]
+            lines.append(
+                f"| {label_t} | {r_c['max_pct']:.2f}% (TB {r_c['mean_pct']:.2f}%) | "
+                f"**{n_h['causal_top15_max_455_mean_pct']:.2f}%** (TB {n_h['causal_top15_mean_455_pct']:.2f}%) | "
+                f"{r_i['max_pct']:.2f}% (TB {r_i['mean_pct']:.2f}%) | "
+                f"**{n_h['insample_top15_max_455_mean_pct']:.2f}%** (TB {n_h['insample_top15_mean_455_pct']:.2f}%) | "
+                f"{n_h['insample_top15_prob_max_ge_16_pct']:.1f}% / {n_h['insample_top15_prob_max_ge_20_pct']:.1f}% |"
+            )
+
+        lines.extend(
+            [
+                "",
+                "### 4.3. Đối chiếu tổng thể 3 nhánh kết hợp mô hình: Phase 4A vs. Phase 4B vs. Phase 4C",
+                "",
+                "| Tiêu chí so sánh | Phase 4A (Soft Voting & Stacking) | Phase 4B (Walk-Forward 100 lượt + Votes & Tập đặc biệt) | Phase 4C (105 GBDT × Cửa sổ trượt → Top-15 → C(15,3) Voting) |",
+                "|---|---|---|---|",
+                f"| Quy mô & kiến trúc | 9 mô hình Tuned (Xác suất, 45-OvR ML, PyTorch DL), fit 1 lần trên {n_train_ml} kỳ | 7 mô hình đại diện (45-OvR + Xác suất + DL), refit cuốn chiếu 100 kỳ | 105 mô hình GBDT (`XGB/LGBM/CB` × 35 cửa sổ) + 3 `Expanding`, kiến trúc `pooled_ball` refit 160 kỳ |",
+                "| Cơ chế kết hợp | Tổ hợp xác suất liên tục (SLSQP Soft Voting & L2 Stacking trên Val) | Bỏ phiếu Top-6 (`Votes`) kết hợp lọc / phá hòa / cộng điểm theo `Hot/Recent/Cold/Gan` | Ma trận điểm quá khứ (`< t`) chọn Top-15 (`Pure` / `5/5/5` / `MMR`) → 455 bộ ba `Top-12 → Top-6` |",
+                "| Chống quá khớp & snooping | Khóa kín 211 kỳ Test + `TimeSeriesSplit(5)` trên Val | Tách đôi 50/50 + Cluster Bootstrap 5.000 lần + Holm-Bonferroni | Tách đôi 50/50 + Holm-Bonferroni + Stress-test 200 kỳ `#01242–#01441` + 40 thế giới Nhiễu thuần |",
+                "| Tỷ lệ vượt mốc đều (Holm α=0.05) | **0/17 mô hình** (`Test LL = 0.39268`, hậu hiệu chuẩn tối ưu) | **0/26 chiến lược** (Best Single `12.83%`, `Votes Top-6 = 11.33%`) | **0/30 chiến lược** (`Top-1 Single = 16.33%`, `Cross-Family = 16.17%`, tất cả `p_Holm = 1.0000`; 200 kỳ trước = `12.92%`) |",
+                "| Phát hiện khoa học đặc thù | Stacking LR trên Val là lớp hậu hiệu chuẩn sát Entropy `0.392674` nhất | Cộng hưởng `Votes >= 4 × Hot` rơi về `4.89%` do tương quan lỗi mô hình | **Giải mã `16%–20%+`:** Nhiễu thuần tạo `Max(455) = 16.95%–23.94%`, cao hơn cả dữ liệu thật ở mọi chân trời |",
             ]
         )
 
@@ -982,6 +1091,23 @@ def main() -> None:
             },
         }
 
+    # Nạp thêm kết quả Phase 4C (nếu đã chạy) để tích hợp Mục 4 & biểu đồ 06 vào GĐ 5
+    phase4c_report_path = resolve_path("results/phase4c/phase4c_full_report.json")
+    phase4c_pilot_path = resolve_path("results/phase4c/phase4c_pilot_summary.json")
+    phase4c_report: dict[str, Any] | None = None
+    phase4c_pilot_summary: dict[str, Any] | None = None
+    if phase4c_report_path.exists():
+        phase4c_report = json.loads(phase4c_report_path.read_text(encoding="utf-8"))
+        if phase4c_pilot_path.exists():
+            phase4c_pilot_summary = json.loads(phase4c_pilot_path.read_text(encoding="utf-8"))
+        sig_payload["phase4c_research_summary"] = {
+            "experiment_config": phase4c_report["experiment_config"],
+            "eval100_band_comparison": phase4c_report["eval100_band_comparison"],
+            "causal_strategies_highlights": phase4c_report["causal_strategies_highlights"],
+            "split50_locked": phase4c_report["split50_causal_check"]["locked_best_overall_first50"],
+            "selection_bias_null_control": phase4c_report["selection_bias_null_control"],
+        }
+
     sig_json_path.write_text(
         json.dumps(sig_payload, indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -1001,9 +1127,11 @@ def main() -> None:
         min_history=min_history,
         phase4b_report=phase4b_report,
         phase4b_voting_df=phase4b_voting_df,
+        phase4c_report=phase4c_report,
+        phase4c_pilot_summary=phase4c_pilot_summary,
     )
 
-    # 3. Xuất bộ biểu đồ tổng kết 300 DPI (4 hình cũ + hình 05 tổng kết Phase 4B)
+    # 3. Xuất bộ biểu đồ tổng kết 300 DPI (4 hình cũ + hình 05 Phase 4B + hình 06 Phase 4C)
     print("\n[3/3] Generating publication-grade summary figures (300 DPI)...")
     plot_01_master_logloss(
         master_df,
@@ -1030,6 +1158,9 @@ def main() -> None:
             phase4b_voting_df,
             figures_dir / "05_phase4b_walkforward_summary.png",
         )
+    phase4c_fig_src = resolve_path("results/phase4c/phase4c_03_selection_bias_decoding.png")
+    if phase4c_fig_src.exists():
+        shutil.copy2(phase4c_fig_src, figures_dir / "06_phase4c_selection_bias_summary.png")
 
     total_runtime_sec = round(time.perf_counter() - start_time, 2)
     print(f"\n--- Statistical Significance Summary ({n_test} Test Draws, Holm-Bonferroni alpha=0.05) ---")

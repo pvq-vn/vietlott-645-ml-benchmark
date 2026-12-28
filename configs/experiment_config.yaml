@@ -125,3 +125,18 @@ phase4b_walkforward:
 phase5_stats:
   paired_bootstrap_samples: 5000
   significance_alpha: 0.05
+
+phase4c_research:
+  families: ["XGBoost", "LightGBM", "CatBoost"]
+  n_warmup_draws: 60
+  n_eval_draws: 100
+  top_k_per_model: 12
+  top_n_models: 15
+  triplet_size: 3
+  final_k_balls: 6
+  eval_lookbacks: [10, 20, 30, 50, null]
+  exp_decay_factor: 0.92
+  diversity_lambda: 0.5
+  null_mc_replications: 40
+  bootstrap_samples: 5000
+  random_seed: 42

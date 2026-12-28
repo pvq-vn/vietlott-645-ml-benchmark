@@ -1,4 +1,4 @@
-# Master Benchmark — Vietlott Mega 6/45 (Phases 1–5 & Phase 4B)
+# Master Benchmark — Vietlott Mega 6/45 (Phases 1–5, 4B & 4C)
 
 Đánh giá đồng bộ trên **953 kỳ Train (sau 100 kỳ khởi động) / 140 kỳ Validation / 211 kỳ Test**.
 Mốc lý thuyết đều (`p = 6/45`): `Log Loss = 0.392674`, `Brier = 0.115556`, `Avg Hits@6 = 0.8000`, `Hit Rate >= 3 = 2.38%`.
@@ -109,3 +109,40 @@ Cửa sổ đánh giá: **100 kỳ quay gần nhất** (`#01502` ngày `2026-04-
 | Thước đo trọng tâm | Log Loss, Brier Score (hiệu chuẩn xác suất) & Avg Hits@6 trên 211 kỳ Test | Tỷ lệ `Tổng số trúng / Tổng số dự báo (%)` đối chiếu mốc `13.33%` (kèm 95% Bootstrap CI & Holm-Bonferroni) |
 | Chống quá khớp / Data Snooping | Tách kín tập Test + `TimeSeriesSplit(5)` nội bộ trên Val + phạt L2 mạnh | Tách đôi thời gian 50/50: khóa cứng luật thắng trên 50 lượt đầu, chấm độc lập 50 lượt sau |
 | Kết luận thực nghiệm chính | 0/17 mô hình vượt mốc đều; Stacking LR đạt `Test LL = 0.39268` (hậu hiệu chuẩn tối ưu) | 0/26 chiến lược vượt mốc `13.33%` có ý nghĩa thống kê; Best Single = `12.83%`, `Votes Top-6` = `11.33%`, luật Votes+Set khóa cứng đạt `9.68%` ở 50 lượt sau |
+
+## 4. Nghiên cứu mở rộng Phase 4C: 105 Mô hình GBDT × Cửa sổ trượt → Top-15 → Tổ hợp C(15,3) → Top-12 Voting
+
+Kho mô hình: **105 mô hình GBDT** (`XGBoost`, `LightGBM`, `CatBoost` × 35 cửa sổ trượt `full_1_60`: 10 cửa sổ `[2, 20]` + 25 cửa sổ `[21, 60]`) kèm 3 mô hình đối chứng `Expanding`, kiến trúc `pooled_ball` (14 đặc trưng nhân quả/bóng, `N_train = 200`), chạy cuốn chiếu trên 60 kỳ warm-up (`#01442`–`#01501`) và **100 kỳ đánh giá chính** (`#01502`–`#01601`, trùng khung Phase 4B).
+
+### 4.1. Tổng hợp Pilot (1–20 vs. 20–60), 100 kỳ chính & Kiểm chứng ngoại cửa sổ 200 kỳ độc lập
+
+| Giai đoạn khảo sát | Phân nhóm | Mean Top-6 Prec (%) | Max Top-6 Prec (%) | Mean Top-12 Recall (%) | Mean Log Loss | Kết luận ngắn |
+|---|---|---:|---:|---:|---:|---|
+| Pilot 50 kỳ (`#01452–#01501`) | Cách hiểu A (Lookback `1–20`) | 13.24% | 16.00% | 27.96% | 0.39381 | Sát mốc đều 13.33% |
+| Pilot 50 kỳ (`#01452–#01501`) | Cách hiểu A (Lookback `20–60`) | 14.28% | 16.67% | 29.61% | 0.39275 | Hơn `1–20` (+1.04 pp) ở Pilot |
+| Pilot 50 kỳ (`#01452–#01501`) | Cách hiểu B (Sliding Train `1–20` / `20–60`) | 11.94% / 12.80% | 15.67% | 26.26% | 0.40607 / 0.39781 | Quá khớp mạnh → loại B |
+| Pilot 50 kỳ (`#01452–#01501`) | Đối chứng `Expanding` (3 họ) | 14.67% | 16.33% | 29.22% | 0.39300 | Cao hơn TB `20–60` ở Pilot |
+| Chính 100 kỳ (`#01502–#01601`) | 105-Pool Mod: `1–20` (30) vs `21–60` (75) | 13.91% vs 14.21% | 17.17% | 27.67% | 0.39416 | Khoảng cách co còn +0.30 pp |
+| Chính 100 kỳ (`#01502–#01601`) | 105-Pool Strong: `1–20` (30) vs `21–60` (75) | 13.62% vs 13.52% | 16.17% | 27.07% | 0.44168 | Đảo chiều (`1–20` > `21–60`) |
+| Stress-test 200 kỳ (`#01242–#01441`) | `XGB/LGBM/CB_W30` (Mod, 3.600 dự báo) | **12.92%** (12.50% / 12.92% / 13.33%) | 13.33% | 25.44% | — | **Không có tín hiệu ngoài cửa sổ** |
+
+### 4.2. Kết luận kiểm chứng 3 lớp & Giải mã Selection Bias (40 thế giới Nhiễu thuần)
+
+- **Kiểm chứng 30 chiến lược nhân quả trên 100 kỳ chính:** **0/30 chiến lược vượt mốc `13.33%` sau hiệu chỉnh Holm-Bonferroni** (`p_binom_holm = 1.0000`, `p_boot_holm = 1.0000`). Chiến lược có điểm ước lượng cao nhất là `105-Pool [Mod, Top12, L=30, Pure] -> Top-1 Single` (`16.33%`, `Log Loss = 0.39338`, `p_Holm = 1.0000`); Log Loss tốt nhất thuộc `75-Pool 21-60 [Mod, Cross-Family 5/5/5] -> Best 1X+1L+1C Triplet` (`0.39280` > Entropy `0.39267`).
+- **Độ trùng lặp cửa sổ liền kề & tách đôi 50/50:** Cặp cửa sổ sát nhau cùng họ (`|ΔW| <= 2`) có Jaccard Top-12 đạt `0.469` (`moderate`) và `0.563` (`strong`), cao hơn rõ rệt so với ghép khác họ (`0.306` / `0.241`). Chiến lược khóa cứng trên 50 kỳ đầu (`105-Pool [Mod, Cross-Family 5/5/5] -> Best 1X+1L+1C Triplet`, `17.67%`) giảm `-3.00` pp xuống `14.67%` (`p = 0.4966`) trên 50 kỳ sau độc lập; 455 bộ ba cố định từ Warm-up Top-15 có tương quan 50 đầu vs 50 sau chỉ là **`r = -0.097`**.
+
+| Chân trời (`T`) | Mega 6/45 thật `Max(455)` (Causal Top-15) | Nhiễu thuần `Mean Max(455)` (Causal Top-15) | Mega 6/45 thật `Max(455)` (In-Sample Top-15) | Nhiễu thuần `Mean Max(455)` (In-Sample Top-15) | Nhiễu thuần `P(Max >= 16% / >= 20%)` (In-Sample) |
+|---|---:|---:|---:|---:|---:|
+| `T = 100` kỳ (600 dự báo) | 16.50% (TB 14.24%) | **16.95%** (TB 13.22%) | 18.83% (TB 16.23%) | **18.91%** (TB 15.78%) | 100.0% / 2.5% |
+| `T = 50` kỳ (300 dự báo) | 18.00% (TB 14.58%) | **18.56%** (TB 13.27%) | 19.00% (TB 15.49%) | **21.42%** (TB 16.83%) | 100.0% / 100.0% |
+| `T = 30` kỳ (180 dự báo) | 19.44% (TB 14.75%) | **20.26%** (TB 13.32%) | 20.00% (TB 15.35%) | **23.94%** (TB 17.97%) | 100.0% / 100.0% |
+
+### 4.3. Đối chiếu tổng thể 3 nhánh kết hợp mô hình: Phase 4A vs. Phase 4B vs. Phase 4C
+
+| Tiêu chí so sánh | Phase 4A (Soft Voting & Stacking) | Phase 4B (Walk-Forward 100 lượt + Votes & Tập đặc biệt) | Phase 4C (105 GBDT × Cửa sổ trượt → Top-15 → C(15,3) Voting) |
+|---|---|---|---|
+| Quy mô & kiến trúc | 9 mô hình Tuned (Xác suất, 45-OvR ML, PyTorch DL), fit 1 lần trên 953 kỳ | 7 mô hình đại diện (45-OvR + Xác suất + DL), refit cuốn chiếu 100 kỳ | 105 mô hình GBDT (`XGB/LGBM/CB` × 35 cửa sổ) + 3 `Expanding`, kiến trúc `pooled_ball` refit 160 kỳ |
+| Cơ chế kết hợp | Tổ hợp xác suất liên tục (SLSQP Soft Voting & L2 Stacking trên Val) | Bỏ phiếu Top-6 (`Votes`) kết hợp lọc / phá hòa / cộng điểm theo `Hot/Recent/Cold/Gan` | Ma trận điểm quá khứ (`< t`) chọn Top-15 (`Pure` / `5/5/5` / `MMR`) → 455 bộ ba `Top-12 → Top-6` |
+| Chống quá khớp & snooping | Khóa kín 211 kỳ Test + `TimeSeriesSplit(5)` trên Val | Tách đôi 50/50 + Cluster Bootstrap 5.000 lần + Holm-Bonferroni | Tách đôi 50/50 + Holm-Bonferroni + Stress-test 200 kỳ `#01242–#01441` + 40 thế giới Nhiễu thuần |
+| Tỷ lệ vượt mốc đều (Holm α=0.05) | **0/17 mô hình** (`Test LL = 0.39268`, hậu hiệu chuẩn tối ưu) | **0/26 chiến lược** (Best Single `12.83%`, `Votes Top-6 = 11.33%`) | **0/30 chiến lược** (`Top-1 Single = 16.33%`, `Cross-Family = 16.17%`, tất cả `p_Holm = 1.0000`; 200 kỳ trước = `12.92%`) |
+| Phát hiện khoa học đặc thù | Stacking LR trên Val là lớp hậu hiệu chuẩn sát Entropy `0.392674` nhất | Cộng hưởng `Votes >= 4 × Hot` rơi về `4.89%` do tương quan lỗi mô hình | **Giải mã `16%–20%+`:** Nhiễu thuần tạo `Max(455) = 16.95%–23.94%`, cao hơn cả dữ liệu thật ở mọi chân trời |
